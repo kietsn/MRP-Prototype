@@ -1,5 +1,5 @@
 /**
- * KPI and evidence rules for the Spend and Pray prototype.
+ * KPI and evidence rules for the Holy Fuego prototype.
  * Runs in the browser and in Node.js tests. No server or database is required.
  * See docs/CODE_WALKTHROUGH.md for the formulas and counting rules.
  * AI-assisted implementation; the team should review and explain these rules.

@@ -11,7 +11,7 @@ Upload the extracted project contents to GitHub using [GITHUB_SETUP.md](GITHUB_S
 1. Sign in to Render.
 2. Choose **New → Static Site**.
 3. Connect your GitHub repository. If requested, allow Render access to this repository.
-4. Enter a site name such as `spend-and-pray-kpi-trends`. Render may require a different available name.
+4. Enter a site name such as `holy-fuego-kpi-trends`. Render may require a different available name.
 5. Use these exact project settings:
 
 | Setting | Value |

@@ -21,7 +21,8 @@ const Owner = (() => {
     ['analysis', 'Data Analysis', 'chart'],
     ['comparison', 'Before & after', 'compare'],
     ['capture', 'Evidence tools', 'link'],
-    ['methods', 'Data & methods', 'info']
+    ['methods', 'Data & methods', 'info'],
+    ['guide', '4-minute guide', 'info']
   ];
   const START = {
     Dataset1: '2025-01-01',
@@ -34,7 +35,7 @@ const Owner = (() => {
   } [k]);
 
   function shell(body, active) {
-    return `<div class="owner-shell"><aside class="owner-sidebar"><a href="#owner/overview" class="wordmark">Spend <span>&</span> Pray</a><div class="workspace-label">OWNER WORKSPACE</div><nav aria-label="Owner navigation">${NAV.map(([key,text,symbol])=>`<a href="#owner/${key}" class="${key===active?'active':''}" ${key===active?'aria-current="page"':''}>${icon(symbol)}${text}${key==='orders'&&App.state.orders.filter(o=>o.status==='New').length?`<b>${App.state.orders.filter(o=>o.status==='New').length}</b>`:''}</a>`).join('')}</nav><div class="sidebar-bottom"><div class="demo-dot">Demo workspace</div><p>Customer orders stay in this browser. Fixed project datasets stay separate.</p><a href="#shop">Open customer store ${icon('arrow')}</a></div></aside><div class="owner-content"><header class="owner-topbar"><div><span class="workspace-breadcrumb">Workspace</span><span>/</span><strong>${NAV.find(x=>x[0]===active)?.[1]||'Orders'}</strong></div><div><span class="local-badge">● Browser demo</span><a class="button small-button" href="#shop">Customer view ${icon('arrow')}</a></div></header><main id="main" class="owner-main">${body}</main><footer class="owner-footer">Team 3 · Master's Project · AI-assisted prototype. Synthetic scenarios and browser demo activity are separate. No real payment or shipment is processed.</footer></div></div>`;
+    return `<div class="owner-shell"><aside class="owner-sidebar"><a href="#owner/overview" class="wordmark">Holy <span>Fuego</span></a><div class="workspace-label">OWNER WORKSPACE</div><nav aria-label="Owner navigation">${NAV.map(([key,text,symbol])=>`<a href="#owner/${key}" class="${key===active?'active':''}" ${key===active?'aria-current="page"':''}>${icon(symbol)}${text}${key==='orders'&&App.state.orders.filter(o=>o.status==='New').length?`<b>${App.state.orders.filter(o=>o.status==='New').length}</b>`:''}</a>`).join('')}</nav><div class="sidebar-bottom"><div class="demo-dot">Demo workspace</div><p>Customer orders stay in this browser. Fixed project datasets stay separate.</p><a href="#shop">Open customer store ${icon('arrow')}</a></div></aside><div class="owner-content"><header class="owner-topbar"><div><span class="workspace-breadcrumb">Workspace</span><span>/</span><strong>${NAV.find(x=>x[0]===active)?.[1]||'Orders'}</strong></div><div><span class="local-badge">● Browser demo</span><a class="button small-button" href="#shop">Customer view ${icon('arrow')}</a></div></header><main id="main" class="owner-main">${body}</main><footer class="owner-footer">Team 3 · Master's Project · AI-assisted prototype. Synthetic scenarios and browser demo activity are separate. No real payment or shipment is processed.</footer></div></div>`;
   }
   const heading = (tag, title, description, actions = '') => `<div class="owner-page-heading"><div><div class="eyebrow">${tag}</div><h1>${title}</h1><p>${description}</p></div>${actions?`<div class="heading-actions">${actions}</div>`:''}</div>`;
 
@@ -85,6 +86,8 @@ const Owner = (() => {
     const page = App.analysis.page;
     return `<div class="table-wrap"><table><thead><tr><th>Journey / order</th><th>Date</th><th>Source evidence</th><th>Platform</th><th>Tags</th><th>Discovery answer</th><th class="number">Product net</th></tr></thead><tbody>${rows.length?rows.slice((page-1)*12,page*12).map(r=>`<tr><td><span class="mono">${esc(r.Journey_ID)}</span><small>${esc(r.Order_ID||'No completed sale')}</small></td><td>${esc(r.Session_Date)}</td><td><span class="source-chip ${Evidence.evidence(r)?'':'missing'}">${esc(Evidence.sourceChannel(r))}</span></td><td>${esc(r.Campaign_Platform)}</td><td>${Evidence.digital(r)?Evidence.tags(r)?'<span class="tag">Complete</span>':'<span class="tag orange">Missing</span>':'<span class="muted">Not eligible</span>'}</td><td>${esc(r.Survey_Discovery_Channel)}</td><td class="number">${usd(Number(r.Net_Revenue_USD))}</td></tr>`).join(''):'<tr><td colspan="7" class="empty-cell">No journeys match these filters.</td></tr>'}</tbody></table></div><div class="pagination"><span>${rows.length?(page-1)*12+1:0}–${Math.min(page*12,rows.length)} of ${rows.length} journeys</span><div><button data-action="data-page" data-page="${page-1}" ${page<=1?'disabled':''}>Previous</button><span>Page ${page} of ${pages}</span><button data-action="data-page" data-page="${page+1}" ${page>=pages?'disabled':''}>Next</button></div></div>`;
   }
+
+  function guide() { return shell(Walkthrough.content(), 'guide'); }
 
   function trends() {
     App.trendModel = KPITrends.makeView(PROJECT_DATA, App.state.journeys, App.trends);
@@ -148,6 +151,7 @@ const Owner = (() => {
     orderDetail,
     analysis,
     trends,
+    guide,
     comparison,
     capture,
     methods,

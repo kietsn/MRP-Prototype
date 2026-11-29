@@ -6,6 +6,7 @@ const App = {
   state: Commerce.blankState(),
   working: structuredClone(PROJECT_DATA.Dataset1),
   selectedEvidence: '',
+  guide: {active: false, step: 0, mode: 'full', collapsed: false, finished: false},
   catalog: {
     search: '',
     category: 'All sauces',
@@ -89,19 +90,21 @@ function render() {
   if (route.startsWith('owner/order/')) html = Owner.orderDetail(route.slice(12));
   else if (route.startsWith('owner/')) {
     const view = route.slice(6);
-    html = (['overview', 'orders', 'trends', 'analysis', 'comparison', 'capture', 'methods'].includes(view) ? Owner[view] : Owner.overview)();
+    html = (['overview', 'orders', 'trends', 'analysis', 'comparison', 'capture', 'methods', 'guide'].includes(view) ? Owner[view] : Owner.overview)();
   } else if (route.startsWith('product/')) html = Storefront.productPage(route.slice(8));
   else if (route.startsWith('order/')) html = Storefront.confirmation(route.slice(6));
   else html = ({
     'shop': Storefront.shop,
+    'guide': Walkthrough.page,
     'cart': Storefront.cart,
     'checkout': Storefront.checkout,
     'my-orders': Storefront.myOrders,
     'story': Storefront.story
   } [route] || Storefront.shop)();
   document.getElementById('app').innerHTML = html;
-  document.title = route.startsWith('owner/') ? 'Owner workspace | Spend & Pray' : 'Spend & Pray | A little heat. A lot of flavor.';
+  document.title = route.startsWith('owner/') ? 'Owner workspace | Holy Fuego' : 'Holy Fuego | A little heat. A lot of flavor.';
   document.getElementById('main')?.setAttribute('tabindex', '-1');
+  Walkthrough.refreshDock();
 }
 
 function downloadFile(name, text, type = 'text/plain;charset=utf-8') {
@@ -207,6 +210,7 @@ document.addEventListener('click', async e => {
   const action = el.dataset.action;
   e.preventDefault();
   try {
+    if (action.startsWith('tour-')) { Walkthrough.action(action, el); return; }
     if (action === 'browse') {
       document.getElementById('catalog')?.scrollIntoView({
         behavior: 'smooth'
@@ -369,7 +373,7 @@ document.addEventListener('click', async e => {
     }
     if (action === 'download-receipt') {
       const o = App.state.orders.find(x => x.id === el.dataset.id);
-      if (o) downloadFile(o.id + '_Receipt.txt', ['SPEND & PRAY — DEMO RECEIPT', o.id, o.createdAt, 'Status: ' + o.status, '', ...o.items.map(i => i.name + ' × ' + i.qty + ' = ' + UI.usd(i.price * i.qty / 100)), '', 'Subtotal: ' + UI.usd(o.subtotal / 100), 'Discount: −' + UI.usd(o.discount / 100), 'Product net: ' + UI.usd(o.net / 100), 'Demo shipping: ' + UI.usd(o.shipping / 100), 'Total: ' + UI.usd(o.total / 100), '', 'No payment was collected. No real shipment or email is sent.'].join('\n'));
+      if (o) downloadFile(o.id + '_Receipt.txt', ['HOLY FUEGO — DEMO RECEIPT', o.id, o.createdAt, 'Status: ' + o.status, '', ...o.items.map(i => i.name + ' × ' + i.qty + ' = ' + UI.usd(i.price * i.qty / 100)), '', 'Subtotal: ' + UI.usd(o.subtotal / 100), 'Discount: −' + UI.usd(o.discount / 100), 'Product net: ' + UI.usd(o.net / 100), 'Demo shipping: ' + UI.usd(o.shipping / 100), 'Total: ' + UI.usd(o.total / 100), '', 'No payment was collected. No real shipment or email is sent.'].join('\n'));
     }
   } catch (err) {
     toast(err.message);

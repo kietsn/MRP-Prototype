@@ -11,7 +11,7 @@ for (const entry of fs.readdirSync(dist)) {
 for (const match of html.matchAll(/(?:src|href)="([^"#]+)"/g)) {
   if (!/^(https?:|data:)/.test(match[1]) && !fs.existsSync(path.join(dist, match[1]))) throw new Error('Missing page asset: ' + match[1]);
 }
-for (const file of ['data/Dataset1.csv', 'data/Dataset2.csv', 'data/Team3_Dataset_Comparison.xlsx', 'data/Scenario_Reproduction.zip']) {
+for (const file of ['QUICK_WALKTHROUGH.md', 'data/Dataset1.csv', 'data/Dataset2.csv', 'data/Team3_Dataset_Comparison.xlsx', 'data/Scenario_Reproduction.zip']) {
   if (!fs.existsSync(path.join(dist, file))) throw new Error('Missing download: ' + file);
 }
 console.log('Build verified: dist/ contains the complete static application. No dependencies or bundling required.');

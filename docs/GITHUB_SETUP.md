@@ -5,7 +5,7 @@ The ZIP is a complete source project. It does not create a repository in your ac
 ## Upload through GitHub
 
 1. Extract the ZIP. Open the `team3-marketing-evidence` folder.
-2. Sign in to GitHub and create a repository, for example `spend-and-pray-kpi-trends`.
+2. Sign in to GitHub and create a repository, for example `holy-fuego-kpi-trends`.
 3. Choose your preferred repository visibility. Leave the automatic README, license and .gitignore options empty because the package already contains project files.
 4. Use **Add file → Upload files**, or the upload link in the empty repository.
 5. Upload the extracted folder’s **contents**, keeping all subfolders. Do not upload only the ZIP and do not add an extra wrapper folder.

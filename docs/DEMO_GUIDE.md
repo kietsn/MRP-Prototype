@@ -1,5 +1,7 @@
 # A short walkthrough
 
+For a timed presentation, use [the 4½-minute walkthrough](QUICK_WALKTHROUGH.md), or select **4-minute guide** inside either view. The in-app guide has eight steps and a shorter route of about 3 minutes. The examples below are optional practice before presenting.
+
 Use the same browser for the customer and owner views. Keep Dataset 1, Dataset 2 and Demo store clearly separate when speaking.
 
 ## 1. Show the customer experience

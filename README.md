@@ -1,6 +1,12 @@
-# Spend & Pray — store, owner workspace and KPI trends
+# Holy Fuego — store, owner workspace and KPI trends
 
 A classroom e-commerce prototype for Team 3’s Master’s Project. Customers can browse six products, use a cart, apply a discount and place a simulated order. Owners can manage demo orders and explore six KPI line charts.
+
+## Take the 4½-minute tour
+
+Select **4-minute guide** in the customer header or owner menu, then **Start the full walkthrough**. Eight short steps follow a customer order into the owner workspace. A small guide stays available with Next, Back, hide and exit controls. There is also a shorter route of about 3 minutes.
+
+The tour covers shopping, checkout, order management, all six KPI charts, detailed analysis, the scenario comparison and evidence tools. Read or download [the timed walkthrough](docs/QUICK_WALKTHROUGH.md). The tour starts a tagged visit; it does not automatically place orders or change their status.
 
 ## Start with the charts
 
@@ -59,6 +65,8 @@ The included `render.yaml` provides the same configuration for a Blueprint. See 
 | `dist/trend-dashboard.js` | Six SVG line charts, point inspection and calculated stories |
 | `dist/owner.js` | Owner navigation, order management and analysis |
 | `dist/app.js` | Page routing, UI events and browser storage |
+| `dist/walkthrough.js`, `dist/walkthrough.css` | Timed guide page and customer/owner tour controls |
+| `dist/QUICK_WALKTHROUGH.md` | Downloadable guide, also available under `docs/` |
 | `dist/styles.css`, `dist/trends.css` | Responsive layouts |
 | `dist/data.js`, `dist/data/` | Fixed synthetic records and download files |
 | `tests/` | 42 automated tests |
