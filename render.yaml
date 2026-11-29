@@ -1,0 +1,11 @@
+# Import this repository as a Render Blueprint, or use the manual settings in docs/RENDER_DEPLOY.md.
+services:
+  - type: web
+    name: spend-and-pray-kpi-trends
+    runtime: static
+    buildCommand: npm test && npm run build
+    staticPublishPath: ./dist
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
