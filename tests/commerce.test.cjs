@@ -1,0 +1,205 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = fs.existsSync(path.join(__dirname, '../dist/commerce.js')) ? path.resolve(__dirname, '../dist') : path.resolve(__dirname, '..');
+const C = require(path.join(root, 'commerce.js'));
+const E = require(path.join(root, 'core.js'));
+const vm = require('node:vm');
+const D = vm.runInNewContext(fs.readFileSync(path.join(root, 'data.js'), 'utf8') + '\nPROJECT_DATA;');
+const NOW = '2026-11-27T16:30:00Z';
+const fields = {
+  name: 'Alex Demo',
+  email: 'alex@example.com',
+  delivery: 'pickup'
+};
+const tagged = '?utm_source=instagram&utm_medium=paid_social&utm_campaign=winter_sauce';
+
+function cart(id = 'mango', qty = 2) {
+  return C.updateCart(C.beginJourney(C.blankState(), '', NOW), id, qty);
+}
+
+test('Cart quantities and catalog stock are validated without mutating the input', () => {
+  const initial = C.blankState(),
+    next = C.updateCart(initial, 'mango', 2);
+  assert.deepEqual(initial.cart, []);
+  assert.deepEqual(next.cart, [{
+    id: 'mango',
+    qty: 2
+  }]);
+  assert.deepEqual(C.updateCart(next, 'mango', 0).cart, []);
+  for (const q of [-1, 1.5, 11, 'bad']) assert.throws(() => C.updateCart(next, 'mango', q));
+  assert.throws(() => C.updateCart(next, 'missing', 1));
+});
+test('Promo codes normalize, replace rather than stack, and use integer cents', () => {
+  const s = C.applyCode(cart(), ' social10 '),
+    t = C.totals(s);
+  assert.equal(s.promoCode, 'SOCIAL10');
+  assert.equal(t.subtotal, 2800);
+  assert.equal(t.discount, 280);
+  assert.equal(t.total, 3015);
+  assert.equal(C.totals(C.applyCode(s, 'FRIEND10')).discount, 280);
+  assert.equal(C.totals(C.applyCode(s, '')).discount, 0);
+  assert.throws(() => C.applyCode(s, 'FAKECODE'));
+});
+test('Shipping uses the discounted threshold, pickup is free, empty carts charge nothing', () => {
+  const s = cart('original', 3);
+  assert.equal(C.totals(s).shipping, 0);
+  assert.equal(C.totals(C.applyCode(s, 'MARKET10')).shipping, 495);
+  assert.equal(C.totals(s, 'pickup').shipping, 0);
+  assert.equal(C.totals(C.blankState()).total, 0);
+});
+test('A repeated view reuses its active journey; a new tagged campaign creates a separate one', () => {
+  const a = C.beginJourney(C.blankState(), tagged, NOW);
+  const b = C.beginJourney(a, tagged, NOW);
+  assert.equal(b.journeys.length, 1);
+  assert.equal(b.currentJourneyId, a.currentJourneyId);
+  const c = C.beginJourney(b, tagged, NOW, true);
+  assert.equal(c.journeys.length, 2);
+  const d = C.beginJourney(c, '?utm_source=facebook&utm_medium=influencer&utm_campaign=next', NOW);
+  assert.equal(d.journeys.length, 3);
+  assert.equal(E.tags(d.journeys[2]), true);
+  assert.equal(E.sourceChannel(d.journeys[2]), 'Influencer');
+});
+test('A checkout creates one 30-field journey/order with reconciled money and clears the cart', () => {
+  const s = C.applyCode(cart(), 'SOCIAL10'),
+    out = C.checkout(s, fields, NOW),
+    r = out.state.journeys[0];
+  assert.equal(out.order.id, 'DEMO-1001');
+  assert.equal(out.order.units, 2);
+  assert.equal(out.order.total, 2520);
+  assert.equal(out.order.journeyId, r.Journey_ID);
+  assert.equal(Object.keys(r).length, 30);
+  assert.deepEqual(Object.keys(r).sort(), Object.keys(D.Dataset1[0]).sort());
+  assert.equal(r.Gross_Revenue_USD, 28);
+  assert.equal(r.Discount_USD, 2.8);
+  assert.equal(r.Net_Revenue_USD, 25.2);
+  assert.deepEqual(E.validate(out.state.journeys).errors, []);
+  assert.deepEqual(out.state.cart, []);
+  assert.equal(out.state.promoCode, '');
+  assert.equal(out.state.currentJourneyId, null);
+  assert.equal(s.orders.length, 0);
+  assert.throws(() => C.checkout(out.state, fields, NOW), /empty/);
+});
+test('Realistic shipping totals stay separate from the product revenue KPI', () => {
+  const out = C.checkout(cart('original', 1), {
+    ...fields,
+    delivery: 'ship',
+    address: '123 Demo Lane',
+    city: 'Austin',
+    postal: '78701'
+  }, NOW);
+  assert.equal(out.order.total, 1695);
+  assert.equal(out.order.shipping, 495);
+  assert.equal(E.kpis(out.state.journeys).revenue, 12);
+});
+test('A post-purchase answer improves evidence without adding sales or revenue', () => {
+  const first = C.checkout(cart(), fields, NOW),
+    initial = E.kpis(first.state.journeys);
+  assert.equal(initial.orders, 1);
+  assert.equal(initial.evidence, 0);
+  assert.equal(initial.responses, 0);
+  const saved = C.updateAnswer(first.state, first.order.id, 'Farmers Market'),
+    k = E.kpis(saved.journeys);
+  assert.equal(k.evidence, 1);
+  assert.equal(k.responses, 1);
+  assert.equal(k.coverage, 100);
+  assert.equal(k.orders, initial.orders);
+  assert.equal(k.revenue, initial.revenue);
+  assert.equal(E.kpis(C.updateAnswer(saved, first.order.id, 'Other').journeys).responses, 0);
+  assert.throws(() => C.updateAnswer(saved, first.order.id, 'Invented channel'));
+});
+test('A tagged and discounted checkout feeds all six KPIs; two source signals count once', () => {
+  let s = C.beginJourney(C.blankState(), tagged, NOW);
+  s = C.updateCart(s, 'mango', 2);
+  s = C.applyCode(s, 'SOCIAL10');
+  const out = C.checkout(s, {
+      ...fields,
+      answer: 'Paid Social'
+    }, NOW),
+    k = E.kpis(out.state.journeys);
+  assert.equal(k.orders, 1);
+  assert.equal(k.evidence, 1);
+  assert.equal(k.digital, 1);
+  assert.equal(k.tagged, 1);
+  assert.equal(k.tracking, 100);
+  assert.equal(k.coverage, 100);
+  assert.equal(k.promoRate, 100);
+  assert.equal(k.revenue, 25.2);
+  assert.equal(out.state.journeys[0].UTM_Campaign, 'winter_sauce');
+});
+test('Cancellation restores stock, retains an audit record, and removes sales from KPIs', () => {
+  const out = C.checkout(cart('ghost', 3), fields, NOW);
+  assert.equal(C.available(out.state, 'ghost'), 15);
+  const cancelled = C.updateStatus(out.state, out.order.id, 'Cancelled');
+  assert.equal(cancelled.orders.length, 1);
+  assert.equal(cancelled.orders[0].status, 'Cancelled');
+  assert.equal(C.available(cancelled, 'ghost'), 18);
+  assert.equal(E.kpis(cancelled.journeys).orders, 0);
+  assert.equal(E.kpis(cancelled.journeys).revenue, 0);
+  assert.deepEqual(E.validate(cancelled.journeys).errors, []);
+  assert.throws(() => C.updateStatus(cancelled, out.order.id, 'New'));
+  assert.throws(() => C.updateAnswer(cancelled, out.order.id, 'Paid Social'));
+});
+test('An order follows New → Preparing → Shipped and cannot skip ahead or reopen', () => {
+  const out = C.checkout(cart(), fields, NOW);
+  assert.throws(() => C.updateStatus(out.state, out.order.id, 'Shipped'));
+  const prepared = C.updateStatus(out.state, out.order.id, 'Preparing');
+  const shipped = C.updateStatus(prepared, out.order.id, 'Shipped');
+  assert.equal(shipped.orders[0].status, 'Shipped');
+  assert.throws(() => C.updateStatus(shipped, out.order.id, 'Cancelled'));
+  assert.throws(() => C.updateStatus(shipped, 'missing', 'New'));
+});
+test('Checkout checks stock again, including stale carts after earlier purchases', () => {
+  let s = C.checkout(cart('ghost', 10), fields, NOW).state;
+  assert.equal(C.available(s, 'ghost'), 8);
+  assert.throws(() => C.updateCart(s, 'ghost', 9));
+  s.cart = [{
+    id: 'ghost',
+    qty: 9
+  }];
+  assert.throws(() => C.checkout(s, fields, NOW), /available/);
+});
+test('Invalid contact and shipping fields cannot create orders', () => {
+  const s = cart();
+  for (const change of [{
+      name: ''
+    }, {
+      email: 'not-email'
+    }, {
+      delivery: 'ship'
+    }, {
+      delivery: 'ship',
+      address: 'x',
+      city: 'x',
+      postal: 'abcde'
+    }]) assert.throws(() => C.checkout(s, {
+    ...fields,
+    ...change
+  }, NOW));
+  assert.equal(s.orders.length, 0);
+});
+test('Independent visits and multiple orders keep unique IDs and non-buyers in the data', () => {
+  let s = C.beginJourney(C.blankState(), tagged, NOW);
+  s = C.beginJourney(s, '', NOW, true);
+  s = C.updateCart(s, 'original', 1);
+  s = C.checkout(s, fields, NOW).state;
+  s = C.beginJourney(s, tagged, NOW);
+  s = C.updateCart(s, 'mango', 1);
+  s = C.checkout(s, fields, NOW).state;
+  assert.equal(s.orders.length, 2);
+  assert.equal(s.journeys.length, 3);
+  assert.equal(new Set(s.journeys.map(r => r.Journey_ID)).size, 3);
+  assert.equal(s.orders[0].id, 'DEMO-1002');
+  assert.equal(E.kpis(s.journeys).digital, 2);
+  assert.equal(E.kpis(s.journeys).orders, 2);
+  assert.deepEqual(E.validate(s.journeys).errors, []);
+});
+test('Demo operations leave both fixed datasets byte-for-byte unchanged', () => {
+  const before = JSON.stringify(D);
+  const out = C.checkout(cart(), fields, NOW);
+  C.updateAnswer(out.state, out.order.id, 'Influencer');
+  C.updateStatus(out.state, out.order.id, 'Cancelled');
+  assert.equal(JSON.stringify(D), before);
+});

@@ -1,0 +1,53 @@
+{
+  "parameters": {
+    "seed": 20261125,
+    "tracking_completeness": 0.6,
+    "discovery_coverage": 0.4,
+    "fewer_orders_before": 9,
+    "digital_code_orders_removed": 1,
+    "date_shift_days": -607
+  },
+  "Dataset1": {
+    "journeys": 1500,
+    "orders": 32,
+    "digital": 858,
+    "tagged": 515,
+    "evidence": 19,
+    "responses": 13,
+    "promo": 1,
+    "allPromo": 4,
+    "revenue": 1385.9,
+    "gross": 1491.53,
+    "discount": 105.63,
+    "tracking": 60.023310023310025,
+    "coverage": 40.625,
+    "promoRate": 0.11655011655011654,
+    "sourceCoverage": 59.375,
+    "unknownOrders": 13
+  },
+  "Dataset2": {
+    "journeys": 1500,
+    "orders": 41,
+    "digital": 858,
+    "tagged": 858,
+    "evidence": 38,
+    "responses": 29,
+    "promo": 2,
+    "allPromo": 5,
+    "revenue": 1811.82,
+    "gross": 1938.63,
+    "discount": 126.81,
+    "tracking": 100.0,
+    "coverage": 70.73170731707317,
+    "promoRate": 0.2331002331002331,
+    "sourceCoverage": 92.6829268292683,
+    "unknownOrders": 3
+  },
+  "bridge": {
+    "start": 1385.9,
+    "additional_gross": 447.1,
+    "additional_discounts": 21.18,
+    "end": 1811.82
+  },
+  "checks": "passed"
+}
