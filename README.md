@@ -4,7 +4,7 @@ A classroom e-commerce prototype for Team 3’s Master’s Project. Customers ca
 
 ## Take the 4½-minute tour
 
-Select **4-minute guide** in the customer header or owner menu, then **Start the full walkthrough**. Eight short steps follow a customer order into the owner workspace. A small guide stays available with Next, Back, hide and exit controls. There is also a shorter route of about 3 minutes.
+Select **4-minute guide** in the owner menu, then **Start the full walkthrough**. Eight short steps follow a customer order into the owner workspace. A small guide stays available with Next, Back, hide and exit controls. There is also a shorter route of about 3 minutes.
 
 The tour covers shopping, checkout, order management, all six KPI charts, detailed analysis, the scenario comparison and evidence tools. Read or download [the timed walkthrough](docs/QUICK_WALKTHROUGH.md). The tour starts a tagged visit; it does not automatically place orders or change their status.
 
@@ -69,7 +69,7 @@ The included `render.yaml` provides the same configuration for a Blueprint. See 
 | `dist/QUICK_WALKTHROUGH.md` | Downloadable guide, also available under `docs/` |
 | `dist/styles.css`, `dist/trends.css` | Responsive layouts |
 | `dist/data.js`, `dist/data/` | Fixed synthetic records and download files |
-| `tests/` | 42 automated tests |
+| `tests/` | 43 automated tests |
 | `scenario/` | Reproducible scenario files and mapping |
 | `tools/check_data.py` | Independent checks of records and fixed file hashes |
 | `render.yaml` | Render Static Site configuration |
@@ -83,13 +83,13 @@ npm run build
 python3 tools/check_data.py
 ```
 
-The first command runs 42 tests. The second checks deployable assets and JavaScript syntax. The third checks all 3,000 records, preserves the fixed file hashes, and reproduces the scenario calculations.
+The first command runs the automated tests. The second checks deployable assets and JavaScript syntax. The third checks all 3,000 records, preserves the fixed file hashes, and reproduces the scenario calculations.
 
 ## Understand the data
 
 - **Dataset 1 and Dataset 2** are fixed synthetic coursework scenarios. Shopping and filters do not edit them.
 - **Demo store** data come from visits and orders in the current browser.
-- **Practice copy** is a separate editable copy used to demonstrate evidence collection.
+- **Promo codes** are saved in the demo store. Evidence tools shows uses, discounts and net product sales for each code.
 
 The six KPIs are Orders with Source Evidence, Digital Tracking Completeness, Discovery Response Coverage, Promo Code Conversion Rate, Net Revenue and Completed Sales. The first KPI is an order count; source coverage is also shown in its point details. Rate totals use the full numerator and denominator, not the average of period percentages. A missing denominator produces N/A and a gap in the line.
 

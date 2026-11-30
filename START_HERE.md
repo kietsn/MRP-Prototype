@@ -2,7 +2,7 @@
 
 1. Extract `Team3_Prototype_GitHub_Project.zip` and open the `team3-marketing-evidence` folder.
 2. With Node.js 20 or newer installed, run `npm start` in that folder. Open `http://localhost:8000/`. You can also open the root `index.html` for a quick preview.
-3. Select **4-minute guide** from either view, then **Start the full walkthrough** for a 4½-minute customer-and-owner demo. Use Next, Back, Hide instructions or ×. A quick tour takes about 3 minutes. The downloadable guide is in `docs/QUICK_WALKTHROUGH.md`.
+3. Select **4-minute guide** from the owner menu, then **Start the full walkthrough** for a 4½-minute customer-and-owner demo. Use Next, Back, Hide instructions or ×. A quick tour takes about 3 minutes. The downloadable guide is in `docs/QUICK_WALKTHROUGH.md`.
 4. For a closer look afterwards, select **Owner view → KPI Trends**. All six line charts appear together.
 5. Start with **Compare Dataset 1 & 2**. The brown dashed line is the baseline; the green line is the simulated outcome.
 6. Move a chart’s period slider or tap its points. Read the exact dates, counts and percentages below the line.

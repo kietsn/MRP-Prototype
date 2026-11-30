@@ -107,14 +107,15 @@ test('An empty demo explains its empty state and never invents a trend', () => {
 
 test('Period exports contain the same metrics, dates and denominators used in charts', () => {
   const view = T.makeView(D, [], {dataset: 'Compare'}), rows = T.exportRows(view);
-  assert.equal(rows.length, 40);
+  assert.equal(view.count, 10);
+  assert.equal(rows.length, 20);
   assert.equal(rows.reduce((s, r) => s + r.Completed_Sales, 0), 73);
   close(rows.reduce((s, r) => s + r.Net_Revenue_USD, 0), 3197.72);
   assert.ok(rows.every(r => r.Scope.startsWith('Synthetic')));
 });
 
 test('The dashboard renders six labelled line charts, explanations, sliders and formulas', () => {
-  const view = T.makeView(D, [], {dataset: 'Compare'}), html = UI.render(view, {dataset: 'Compare', periods: '20', channel: 'All channels'});
+  const view = T.makeView(D, [], {dataset: 'Compare'}), html = UI.render(view, {dataset: 'Compare', periods: '10', channel: 'All channels'});
   assert.equal((html.match(/class="kpi-line-chart"/g) || []).length, 6);
   assert.equal((html.match(/data-trend-slider=/g) || []).length, 6);
   assert.equal((html.match(/What should the owner do\?/g) || []).length, 6);

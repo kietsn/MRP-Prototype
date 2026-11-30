@@ -39,7 +39,7 @@ The Render configuration is prepared from official Static Site and Blueprint gui
 
 ## Guided walkthrough update — November 28, 2026
 
-The full guide has eight steps with a total suggested time of 4 minutes 30 seconds. A six-step quick route is also available. Both the customer header and owner menu link to the guide.
+The full guide has eight steps with a total suggested time of 4 minutes 30 seconds. A six-step quick route is also available. The owner menu links to the guide.
 
 Browser checks completed: the full tour opened a tagged customer visit; product selection, cart discount, sample checkout and discovery answer worked while the guide stayed visible; the order appeared in the owner view with the `guided_demo` campaign; its status changed to Preparing; Next opened KPI Trends, Demo store analysis, the scenario comparison and evidence tools; the link builder worked; Finish showed the completion message. The quick route, Back, hide, exit and guide download controls were also checked. The guide does not automatically place an order, change its status or edit source evidence.
 

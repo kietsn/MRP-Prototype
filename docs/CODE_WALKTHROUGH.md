@@ -9,7 +9,7 @@
 1. **`app.js` reads the page route.** A URL ending in `#shop` opens the store. `#owner/analysis` opens the Data Analysis tab. `storefront.js` and `owner.js` create the page content.
 2. **`commerce.js → beginJourney()` creates a visit.** It reads `utm_source`, `utm_medium` and `utm_campaign` from the URL. Viewing another store page with the same active campaign reuses that journey. A new campaign or a new visit after checkout creates another journey.
 3. **`updateCart()` checks quantity.** A product must exist. Quantity must be a whole number, no more than 10 of that product, and within remaining demo stock.
-4. **`totals()` calculates the price in cents.** Products have integer cent prices. A valid code gives 10% off. Pickup is free. Shipping is $4.95 unless product net value is at least $35. The prototype has no tax calculation.
+4. **`totals()` calculates the price in cents.** Products have integer cent prices. Each code applies its configured percentage. The four starter codes give 10% off. Pickup is free. Shipping is $4.95 unless product net value is at least $35. The prototype has no tax calculation.
 5. **`checkout()` validates the form and creates the order.** The order points to one journey. It fills the journey's order ID, converted flag, units and revenue fields. It clears the cart. No payment service is called.
 6. **`updateAnswer()` adds a discovery answer.** This can improve source evidence, but it does not create another sale or change revenue.
 7. **`core.js → kpis()` calculates the six metrics.** The owner selects Demo store to analyze these browser journeys.
@@ -52,7 +52,7 @@ An accepted checkout starts as New and counts as a demo completed sale. The owne
 
 ## Fixed scenarios versus working data
 
-`data.js`, `data/Dataset1.csv` and `data/Dataset2.csv` are the fixed source data. Checkout never writes to those files. Demo store data use different browser records and IDs beginning with `DEMO`. The evidence practice screen starts from a deep copy of Dataset 1.
+`data.js`, `data/Dataset1.csv` and `data/Dataset2.csv` are the fixed source data. Checkout never writes to those files. Demo store data use different browser records and IDs beginning with `DEMO`. Evidence tools tracks promo codes against demo orders.
 
 Dataset 1 has 32 orders and $1,385.90 net revenue. Dataset 2 has 41 orders and $1,811.82. Nine assumed orders explain the $425.92 gap. Tracking helps explain sources; this synthetic comparison does not prove that tracking caused sales growth.
 

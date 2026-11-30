@@ -203,3 +203,22 @@ test('Demo operations leave both fixed datasets byte-for-byte unchanged', () => 
   C.updateStatus(out.state, out.order.id, 'Cancelled');
   assert.equal(JSON.stringify(D), before);
 });
+
+test('Owner codes work in older carts and track only uncancelled checkouts', () => {
+  const oldCart = cart();
+  delete oldCart.customCodes;
+  const offer = {code: ' summer15 ', percent: '15', channel: 'Paid Social'};
+  const created = C.createCode(oldCart, offer);
+  const report = state => C.promoReport(state).find(p => p.code === 'SUMMER15');
+  assert.throws(() => C.createCode(created, offer), /already exists/);
+  assert.throws(() => C.createCode(created, {...offer, code: 'SOCIAL10'}), /already exists/);
+  for (const percent of [0, 101, 2.5]) assert.throws(() => C.createCode(oldCart, {...offer, percent}));
+  const applied = C.applyCode(JSON.parse(JSON.stringify(created)), 'summer15');
+  assert.equal(report(applied).uses, 0);
+  const {order, state} = C.checkout(applied, fields, NOW);
+  assert.equal(order.discount, 420);
+  assert.deepEqual(report(state), {code: 'SUMMER15', channel: 'Paid Social', percent: 15, uses: 1, discount: 420, net: 2380});
+  assert.equal(E.kpis(state.journeys).evidence, 0);
+  const cancelled = report(C.updateStatus(state, order.id, 'Cancelled'));
+  assert.deepEqual([cancelled.uses, cancelled.discount, cancelled.net], [0, 0, 0]);
+});

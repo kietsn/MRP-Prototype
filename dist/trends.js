@@ -20,7 +20,7 @@
   const unique = rows => [...new Map(rows.map(r => [r.Journey_ID, r])).values()];
   const matchChannel = (r, channel) => channel === 'All channels' || E.sourceChannel(r) === channel;
 
-  function boundaries(rows, count = 20) {
+  function boundaries(rows, count = 10) {
     if (![5, 10, 20].includes(Number(count))) throw new Error('Choose 5, 10 or 20 reporting periods.');
     const dates = rows.map(r => day(r.Session_Date)).filter(d => d !== null);
     if (!dates.length) return [];
@@ -59,7 +59,7 @@
     const definitions = compare ? [['Dataset1', 'Dataset 1 · baseline'], ['Dataset2', 'Dataset 2 · simulated outcome']] : [[dataset, dataset === 'Demo' ? 'Demo store · browser activity' : dataset === 'Dataset1' ? 'Dataset 1 · baseline' : 'Dataset 2 · simulated outcome']];
     const lines = definitions.map(([id, label]) => {
       const rows = id === 'Demo' ? demo : data[id];
-      const bins = id === 'Demo' ? demoBins(rows, filters.demoGrouping || 'day') : boundaries(rows, Number(filters.periods || 20));
+      const bins = id === 'Demo' ? demoBins(rows, filters.demoGrouping || 'day') : boundaries(rows, Number(filters.periods || 10));
       const selected = unique(rows).filter(r => day(r.Session_Date) !== null && matchChannel(r, channel) && bins.length && r.Session_Date >= bins[0].from && r.Session_Date <= bins[bins.length - 1].to);
       return {id, label, color: id === 'Dataset1' ? '#a24d22' : '#216453', points: series(rows, bins, channel), total: E.kpis(selected)};
     });

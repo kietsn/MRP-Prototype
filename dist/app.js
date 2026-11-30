@@ -1,11 +1,9 @@
 /* Application controller: routes, browser persistence and user actions. */
 'use strict';
+const defaultTrends = () => ({dataset: 'Compare', periods: '10', channel: 'All channels', demoGrouping: 'day'});
 const App = {
   storageKey: 'spend-pray-commerce-v1',
-  practiceKey: 'spend-pray-practice-v1',
   state: Commerce.blankState(),
-  working: structuredClone(PROJECT_DATA.Dataset1),
-  selectedEvidence: '',
   guide: {active: false, step: 0, mode: 'full', collapsed: false, finished: false},
   catalog: {
     search: '',
@@ -22,7 +20,7 @@ const App = {
     model: 'available',
     page: 1
   },
-  trends: {dataset: 'Compare', periods: '20', channel: 'All channels', demoGrouping: 'day'},
+  trends: defaultTrends(),
   trendModel: null,
   orderFilters: {
     search: '',
@@ -39,12 +37,7 @@ function loadState() {
   } catch (e) {
     console.warn('Demo storage could not be loaded. Starting with a fresh in-memory state.');
   }
-  try {
-    const w = JSON.parse(localStorage.getItem(App.practiceKey));
-    if (Array.isArray(w) && w.length === 1500 && !Evidence.validate(w).errors.length) App.working = w;
-  } catch (e) {
-    console.warn('Practice storage could not be loaded.');
-  }
+
 }
 
 function saveState() {
@@ -55,13 +48,6 @@ function saveState() {
   }
 }
 
-function savePractice() {
-  try {
-    localStorage.setItem(App.practiceKey, JSON.stringify(App.working));
-  } catch (e) {
-    toast('Practice changes will last only while this tab is open.');
-  }
-}
 let toastTimer;
 
 function toast(message, cart = false) {
@@ -83,6 +69,7 @@ function ensureJourney(force = false, search = location.search) {
 }
 
 function render() {
+  if (location.hash === '#guide') history.replaceState(null, '', '#owner/guide');
   const route = location.hash.slice(1) || 'shop';
   App.route = route;
   let html;
@@ -95,7 +82,6 @@ function render() {
   else if (route.startsWith('order/')) html = Storefront.confirmation(route.slice(6));
   else html = ({
     'shop': Storefront.shop,
-    'guide': Walkthrough.page,
     'cart': Storefront.cart,
     'checkout': Storefront.checkout,
     'my-orders': Storefront.myOrders,
@@ -179,10 +165,6 @@ document.addEventListener('change', e => {
   if (['analysis-channel', 'analysis-from', 'analysis-to', 'analysis-model'].includes(el.id)) {
     App.analysis[el.id.slice(9)] = el.value;
     App.analysis.page = 1;
-    render();
-  }
-  if (el.id === 'evidence-order') {
-    App.selectedEvidence = el.value;
     render();
   }
   if (el.name === 'delivery') {
@@ -302,7 +284,7 @@ document.addEventListener('click', async e => {
       };
     }));
     if (action === 'reset-trends') {
-      App.trends = {dataset: 'Compare', periods: '20', channel: 'All channels', demoGrouping: 'day'};
+      App.trends = defaultTrends();
       render();
     }
     if (action === 'export-trends') downloadCsv('KPI_Trends_' + App.trends.dataset + '.csv', KPITrends.exportRows(App.trendModel));
@@ -329,16 +311,8 @@ document.addEventListener('click', async e => {
         Scope: 'Synthetic scenario; not measured causal impact'
       })));
     }
-    if (action === 'export-practice') downloadCsv('Practice_Evidence_Copy.csv', App.working);
-    if (action === 'reset-practice') {
-      App.working = structuredClone(PROJECT_DATA.Dataset1);
-      App.selectedEvidence = '';
-      savePractice();
-      render();
-      toast('The separate practice copy has been reset.');
-    }
-    if (action === 'reset-store') confirmAction('Reset demo store?', 'This removes this browser’s cart, visits and demo orders. Fixed project datasets and the practice copy are kept.', () => {
-      App.state = Commerce.blankState();
+    if (action === 'reset-store') confirmAction('Reset demo store?', 'This removes this browser’s cart, visits and demo orders. Your promo codes stay available.', () => {
+      App.state = {...Commerce.blankState(), customCodes: App.state.customCodes || []};
       saveState();
       render();
       toast('The demo store is ready for a fresh walkthrough.');
@@ -397,7 +371,7 @@ document.addEventListener('submit', e => {
       App.state = Commerce.applyCode(App.state, fields.code);
       saveState();
       render();
-      toast('10% demo discount applied.');
+      toast(App.state.promoCode ? 'Promo code applied.' : 'Promo code cleared.');
     }
     if (form.id === 'checkout-form') {
       const result = Commerce.checkout(App.state, fields);
@@ -426,17 +400,11 @@ document.addEventListener('submit', e => {
       App.analysis.page = 1;
       render();
     }
-    if (form.id === 'baseline-evidence-form') {
-      const r = App.working.find(x => x.Order_ID === App.selectedEvidence);
-      r.Survey_Discovery_Channel = fields.answer;
-      if (Evidence.digital(r)) {
-        r.UTM_Source = (fields.source || '').trim().toLowerCase() || null;
-        r.UTM_Medium = fields.medium || null;
-        r.UTM_Campaign = (fields.campaign || '').trim() || null;
-      }
-      savePractice();
+    if (form.id === 'create-code-form') {
+      App.state = Commerce.createCode(App.state, fields);
+      saveState();
       render();
-      toast('Saved in the separate practice copy.');
+      toast(App.state.customCodes[0].code + ' is ready to use in the cart.');
     }
     if (form.id === 'campaign-form') {
       const url = new URL(location.href);
@@ -448,7 +416,7 @@ document.addEventListener('submit', e => {
       document.getElementById('campaign-result').innerHTML = `<label>Your customer link<input id="campaign-url" readonly value="${UI.esc(url.href)}"></label><div class="button-row"><button class="button outline" data-action="copy-campaign">Copy link</button><a class="button primary" href="${UI.esc(url.href)}" data-action="start-campaign">Open tagged customer journey ${UI.icon('arrow')}</a></div>`;
     }
   } catch (err) {
-    const el = document.getElementById(form.id === 'checkout-form' ? 'checkout-error' : form.id === 'promo-form' ? 'promo-error' : 'none');
+    const el = document.getElementById(form.id === 'checkout-form' ? 'checkout-error' : form.id === 'create-code-form' ? 'create-code-error' : form.id === 'promo-form' ? 'promo-error' : 'none');
     if (el) {
       el.textContent = err.message;
       el.hidden = false;
@@ -461,7 +429,7 @@ window.addEventListener('hashchange', () => {
 });
 window.addEventListener('popstate', render);
 window.addEventListener('storage', e => {
-  if ([App.storageKey, App.practiceKey].includes(e.key)) {
+  if (e.key === App.storageKey) {
     loadState();
     if (App.route.startsWith('owner/') || App.route === 'my-orders') render();
   }

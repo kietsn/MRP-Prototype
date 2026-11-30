@@ -8,7 +8,8 @@ flowchart TD
   B --> C[Browser demo records]
   C --> D[Owner orders and analysis]
   E[Fixed synthetic datasets] --> D
-  F[Separate practice copy] --> G[Evidence tools]
+  G[Owner promo codes] --> B
+  C --> G
   D --> H[CSV exports]
 ```
 
@@ -34,7 +35,7 @@ All browser source files are under `dist/`.
 | --- | --- | --- |
 | Fixed Dataset 1 and Dataset 2 | JavaScript data file and CSV downloads | No UI action |
 | Demo cart, journeys and orders | localStorage key `spend-pray-commerce-v1` | Shopping, answers, status updates or demo reset |
-| Evidence practice copy | localStorage key `spend-pray-practice-v1` | Practice evidence form or practice reset |
+| Promo codes | Stored with browser demo records | Owners create codes in Evidence tools. Checkout records each redemption. |
 
 All local storage is specific to the browser and website origin. It is not a secure database. The customer and owner switches do not authenticate users. No real checkout, tracking pixel, email service or payment API is connected. When browser storage is unavailable, state lasts in memory until the tab is closed or refreshed.
 

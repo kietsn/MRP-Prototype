@@ -19,7 +19,7 @@
 
 Dataset 1 contains January 1, 2025–August 30, 2026. Dataset 2 contains August 31, 2026–April 28, 2028. These are synthetic scenario dates, including planned dates, not observed business history.
 
-Both windows contain 607 days. The default view divides each window into 20 consecutive periods of 30–31 days. P1 compares the first period of each window; it does not mean the same calendar dates. Use 10 or 5 periods for wider views. Exact date ranges appear under every chart and in the data table.
+Both windows contain 607 days. The default view divides each window into 10 consecutive periods of 60–61 days. P1 compares the first period of each window; it does not mean the same calendar dates. Choose 20 periods for more detail or 5 for a wider view. Exact date ranges appear under every chart and in the data table.
 
 The chart lines show the period values. The large number above a chart is the whole-selection value for Dataset 2, with its difference from Dataset 1. It is not the final plotted point. Single-scenario views show that scenario’s total and its latest period change.
 

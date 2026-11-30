@@ -116,6 +116,7 @@
     journeys: [],
     currentJourneyId: null,
     promoCode: '',
+    customCodes: [],
     sequence: 1001
   });
 
@@ -138,9 +139,39 @@
     return next;
   }
 
+  const starterCodes = Object.entries(CODES).map(([code, channel]) => ({code, channel, percent: 10}));
+
+  function promoCodes(state) {
+    return [...(state.customCodes || []), ...starterCodes];
+  }
+
+  function createCode(state, fields) {
+    const code = fields.code.trim().toUpperCase();
+    const percent = Number(fields.percent);
+    if (!/^[A-Z0-9][A-Z0-9_-]{0,29}$/.test(code)) throw Error('Use up to 30 letters, numbers, hyphens or underscores. Start with a letter or number.');
+    if (!Number.isInteger(percent) || percent < 1 || percent > 100) throw Error('Enter a whole discount percentage from 1 to 100.');
+    if (!Object.values(CODES).includes(fields.channel)) throw Error('Choose a promotion channel.');
+    if (promoCodes(state).some(p => p.code === code)) throw Error('That code already exists. Choose another name.');
+    return {...state, customCodes: [{code, channel: fields.channel, percent}, ...(state.customCodes || [])]};
+  }
+
+  function promoReport(state) {
+    const rows = promoCodes(state).map(p => ({...p, uses: 0, discount: 0, net: 0}));
+    const byCode = new Map(rows.map(row => [row.code, row]));
+    for (const order of state.orders) {
+      const row = byCode.get(order.promoCode);
+      if (row && order.status !== 'Cancelled') {
+        row.uses++;
+        row.discount += order.discount;
+        row.net += order.net;
+      }
+    }
+    return rows;
+  }
+
   function applyCode(state, code) {
     const value = String(code || '').trim().toUpperCase();
-    if (value && !CODES[value]) throw Error('Try SOCIAL10, CREATOR10, MARKET10 or FRIEND10.');
+    if (value && !promoCodes(state).some(p => p.code === value)) throw Error('Code not found. Check the spelling and try again.');
     return {
       ...state,
       promoCode: value
@@ -149,11 +180,13 @@
 
   function totals(state, delivery = 'ship') {
     const subtotal = state.cart.reduce((n, i) => n + product(i.id).price * i.qty, 0);
-    const discount = state.promoCode && CODES[state.promoCode] ? Math.round(subtotal * .1) : 0;
+    const percent = promoCodes(state).find(p => p.code === state.promoCode)?.percent || 0;
+    const discount = Math.round(subtotal * percent / 100);
     const net = subtotal - discount,
       shipping = !subtotal || delivery === 'pickup' || net >= 3500 ? 0 : 495;
     return {
       subtotal,
+      percent,
       discount,
       net,
       shipping,
@@ -318,6 +351,8 @@
     blankState,
     available,
     updateCart,
+    createCode,
+    promoReport,
     applyCode,
     totals,
     campaign,

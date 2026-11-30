@@ -1,6 +1,6 @@
 # A short walkthrough
 
-For a timed presentation, use [the 4½-minute walkthrough](QUICK_WALKTHROUGH.md), or select **4-minute guide** inside either view. The in-app guide has eight steps and a shorter route of about 3 minutes. The examples below are optional practice before presenting.
+For a timed presentation, use [the 4½-minute walkthrough](QUICK_WALKTHROUGH.md), or select **4-minute guide** in the owner menu. The in-app guide has eight steps and a shorter route of about 3 minutes. The examples below are optional practice before presenting.
 
 Use the same browser for the customer and owner views. Keep Dataset 1, Dataset 2 and Demo store clearly separate when speaking.
 
@@ -61,7 +61,7 @@ Open **Data Analysis → Dataset 1** and choose **Unknown** under Evidence chann
 
 “The owner should improve source collection before making confident decisions about these sales. The evidence tools demonstrate that process.”
 
-On the practice copy, save `Farmers Market` for `BASE-ORD-100005`. Evidence orders become 20 and discovery response coverage becomes 43.75%. Sales stay 32 and revenue stays $1,385.90. Reset the practice copy when finished.
+In **Evidence tools**, create `MARKET15` with a 15% discount. Apply it in the cart and place a demo order. Return to Evidence tools to see one use, the discount given and the net product sales for that code.
 
 ## 6. Show the implementation
 
