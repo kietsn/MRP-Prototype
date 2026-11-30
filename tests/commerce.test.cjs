@@ -222,3 +222,21 @@ test('Owner codes work in older carts and track only uncancelled checkouts', () 
   const cancelled = report(C.updateStatus(state, order.id, 'Cancelled'));
   assert.deepEqual([cancelled.uses, cancelled.discount, cancelled.net], [0, 0, 0]);
 });
+
+
+test('Friend referral links record Word of Mouth without changing the social-platform KPI scope', () => {
+  const referral = '?utm_source=friend_referral&utm_medium=referral&utm_campaign=shared_link';
+  const s = C.updateCart(C.beginJourney(C.blankState(), referral, NOW), 'mango', 1);
+  const out = C.checkout(s, {...fields, cardNumber: '4242 4242 4242 4242', cvv: '123'}, NOW);
+  const r = out.state.journeys[0];
+  assert.equal(r.Campaign_Platform, 'friend_referral');
+  assert.equal(E.sourceChannel(r), 'Word of Mouth');
+  assert.equal(E.evidence(r), true);
+  assert.equal(E.digital(r), false);
+  assert.equal(E.kpis([r]).evidence, 1);
+  assert.equal(E.kpis([r]).tracking, null);
+  assert.equal(E.evidence({...r, UTM_Medium: 'paid_social'}), false);
+  assert.equal(E.evidence({...r, UTM_Campaign: ''}), false);
+  assert.equal(JSON.stringify(out.state).includes('4242 4242 4242 4242'), false);
+  assert.equal(Object.hasOwn(out.order, 'cvv'), false);
+});

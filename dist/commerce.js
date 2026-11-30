@@ -204,7 +204,7 @@
       source,
       medium,
       name,
-      platform: ['instagram', 'facebook', 'tiktok'].includes(source) ? source : 'Direct / untagged'
+      platform: ['instagram', 'facebook', 'tiktok', 'friend_referral'].includes(source) ? source : 'Direct / untagged'
     };
   }
 

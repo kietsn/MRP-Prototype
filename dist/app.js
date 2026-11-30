@@ -167,6 +167,14 @@ document.addEventListener('change', e => {
     App.analysis.page = 1;
     render();
   }
+  if (el.name === 'source' && el.form?.id === 'campaign-form') {
+    const medium = el.form.elements.medium;
+    const referral = el.value === 'friend_referral';
+    for (const option of medium.options) option.disabled = referral ? option.value !== 'referral' : option.value === 'referral';
+    if (referral) medium.value = 'referral';
+    else if (medium.value === 'referral') medium.value = 'paid_social';
+    document.getElementById('campaign-result').innerHTML = '';
+  }
   if (el.name === 'delivery') {
     const shipping = el.value === 'ship';
     document.getElementById('shipping-fields').hidden = !shipping;
@@ -410,7 +418,7 @@ document.addEventListener('submit', e => {
       const url = new URL(location.href);
       url.search = '';
       url.searchParams.set('utm_source', fields.source);
-      url.searchParams.set('utm_medium', fields.medium);
+      url.searchParams.set('utm_medium', fields.source === 'friend_referral' ? 'referral' : fields.medium === 'influencer' ? 'influencer' : 'paid_social');
       url.searchParams.set('utm_campaign', fields.campaign.trim());
       url.hash = 'shop';
       document.getElementById('campaign-result').innerHTML = `<label>Your customer link<input id="campaign-url" readonly value="${UI.esc(url.href)}"></label><div class="button-row"><button class="button outline" data-action="copy-campaign">Copy link</button><a class="button primary" href="${UI.esc(url.href)}" data-action="start-campaign">Open tagged customer journey ${UI.icon('arrow')}</a></div>`;
