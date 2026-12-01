@@ -1,0 +1,127 @@
+/* Presentation readability: audience-facing copy, controls, data and charts.
+   Loaded after the existing styles to preserve the visual identity and responsive layout. */
+body { font-size: 18px; line-height: 1.55; }
+h2 { font-size: 26px; }
+label, .button, .text-link, .text-button, .small-button { font-size: 16px; }
+label small, .small, .form-error, .breadcrumbs, .chart-note, details, #toast, dialog p { font-size: 15px !important; }
+.eyebrow { font-size: 13px; letter-spacing: 1.2px; }
+.panel h2 { font-size: 23px; }
+.panel > p, .panel-heading p, .panel-heading > select, .empty-state p { font-size: 16px; }
+.panel-heading > select { max-width: 100%; }
+.panel-heading, .section-heading { flex-wrap: wrap; }
+.tag, .source-chip, .status { font-size: 13px; white-space: normal; }
+.receipt-line { font-size: 16px; }
+.receipt-total { font-size: 21px; }
+/* Customer storefront and checkout */
+.prototype-strip, .announcement { font-size: 13px; }
+.store-header { flex-wrap: wrap; }
+.store-header nav { font-size: 16px; flex-wrap: wrap; gap: 18px; }
+.header-actions { flex-wrap: wrap; }
+.owner-link, .cart-link, .store-header .tour-nav-link { font-size: 14px; }
+.hero-copy > p, .product-description { font-size: 18px; max-width: 470px; }
+.hero .eyebrow, .hero-bottom, .hero-bottom span:first-child { font-size: 13px; }
+.hero-actions { flex-wrap: wrap; }
+.hero-actions .button, .hero-actions .text-link { font-size: 16px; max-width: none; }
+.benefit-strip > span, .section-heading > p, .category-pills button, .search-field input, .select-field select, .catalog-meta, .catalog-meta .text-button { font-size: 15px; }
+.product-title h3 { font-size: 26px; }
+.product-title > strong, .product-info > p, .add-button { font-size: 16px; }
+.product-title { flex-wrap: wrap; }
+.heat, .product-badge { font-size: 13px; }
+.add-button { min-height: 46px; }
+.flavor-banner .eyebrow, .flavor-banner p, .store-footer p, .store-footer > div > a:not(.wordmark), .footer-note p { font-size: 15px; }
+.store-footer > div > strong, .footer-note small { font-size: 13px; }
+.page-heading p, .detail-price span, .flavor-notes, .flavor-notes > span, .product-buy label, .stock-note { font-size: 16px; }
+.product-buy label { width: 110px; }
+.cart-item-info h3 { font-size: 23px; }
+.cart-item-info p, .cart-item-info > span, .cart-item-info .text-button, .cart-item > strong, .quantity-control > span, .cart-tip { font-size: 15px; }
+.quantity-control button { width: 34px; height: 36px; font-size: 18px; }
+.summary-lines > div, .promo-form label, .promo-form input, .promo-form > div button, .promo-form .text-button, .summary-footnote, .form-section p.muted, .form-grid label, .delivery-options strong, .delivery-options small, .demo-payment strong, .demo-payment p, .checkout-mini-items > div { font-size: 16px; }
+.form-section h2 { font-size: 27px; }
+.form-section h2 > span { font-size: 14px; }
+.summary-lines .summary-total { font-size: 22px; }
+.confirmation-top > p, .survey-panel > p, .survey-panel form > p, .survey-panel .text-link, .customer-orders > article > p, .story-intro, .story-grid p, .story-note { font-size: 17px; }
+.confirmation-top > .small, .confirmation-actions .button { font-size: 16px; }
+/* Owner workspace */
+.owner-sidebar { overflow-y: auto; }
+.workspace-label, .owner-sidebar nav b, .demo-dot, .sidebar-bottom p, .sidebar-bottom a, .local-badge { font-size: 13px; }
+.owner-sidebar nav > a { font-size: 15px; gap: 9px; }
+.owner-topbar { font-size: 15px; height: auto; min-height: 73px; padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; }
+.owner-topbar .button, .heading-actions .button, .panel-heading .text-link { font-size: 15px; }
+.owner-page-heading { flex-wrap: wrap; }
+.owner-page-heading .eyebrow { font-size: 13px; }
+.owner-page-heading h1 { font-size: 34px; line-height: 1.2; }
+.owner-page-heading p { font-size: 17px; }
+.kpi-label { font-size: 17px; font-weight: 600; min-height: 48px; line-height: 1.35; }
+.kpi-card > strong { font-size: clamp(30px, 3vw, 40px); }
+.kpi-card > p { font-size: 14px; line-height: 1.5; }
+.dataset-tabs button > strong { font-size: 17px; }
+.dataset-tabs button > span, .scope-note, .scope-note.compact { font-size: 14px; }
+.filters > label, .filters input, .filters select, .filters > button, .filter-bottom { font-size: 15px; }
+.bar-row > div:first-child, .bar-row strong, .ring-legend p, .trend-column, .trend-amount { font-size: 14px; }
+.evidence-ring strong { font-size: 29px; }
+.evidence-ring span { font-size: 13px; }
+.ring-legend strong { font-size: 16px; }
+.analysis-charts h2, .insight-section h2 { font-size: 23px; }
+.insight-cards article > span, .insight-section .small { font-size: 13px; }
+.insight-cards h3 { font-size: 18px; }
+.insight-cards p, .record-search input, .task-row strong, .task-row p, .detail-list, .method-list, .download-grid a, .reset-panel p { font-size: 16px; }
+table { font-size: 15px; }
+thead th, td > small, .mono, .pagination, .pagination button, #campaign-url { font-size: 13px; }
+.comparison-table td { font-size: 18px; }
+.comparison-table tbody th { font-size: 15px; }
+.comparison-table th small, .practice-metrics span, .owner-footer { font-size: 13px; }
+.practice-metrics strong { font-size: 30px; }
+/* KPI trend stories and chart annotations */
+.trend-intro h2 { font-size: 34px; }
+.trend-intro p, .trend-filter-note, .kpi-jump-links button, .kpi-story-header p { font-size: 17px; }
+.trend-intro-stats strong { font-size: 30px; }
+.trend-intro-stats span, .kpi-story-header .eyebrow { font-size: 15px; }
+.kpi-story-header h2 { font-size: 25px; }
+.story-value-row { flex-wrap: wrap; }
+.story-value-row > div:first-child > strong { font-size: 40px; }
+.story-value-row > div:first-child > span, .trend-change span, .line-legend, .period-slider-label { font-size: 15px; }
+.trend-change b { font-size: 18px; }
+.trend-axis { font-size: 15px; fill: #465747; }
+.point-detail-row strong, .point-detail-row span:not(.line-dot), .point-detail-row small { font-size: 15px; }
+.point-detail-row > b { font-size: 17px; }
+.kpi-story h3 { font-size: 16px; }
+.kpi-story p, .kpi-formula p, .kpi-formula summary, .trend-data-table > summary, .trend-closing-note p, .line-empty { font-size: 17px; }
+.trend-data-table table th, .trend-data-table table td { font-size: 15px; }
+.trend-data-table table small { font-size: 14px; }
+/* Walkthrough text */
+.guide-heading > p, .guide-step p, .guide-step blockquote, .guide-presenter p { font-size: 17px; }
+.guide-heading p.guide-estimate, .guide-actions > .text-link, .guide-prep strong, .guide-prep p, .guide-section-label, .guide-section-label strong, .guide-step-top > span, .guide-step-links .text-link, .guide-step summary, .guide-step details p, .guide-finished { font-size: 15px; }
+.guide-step h2, .guide-presenter h2 { font-size: 24px; }
+.tour-dock-top span, .tour-dock-body p, .tour-dock-body summary, .tour-page-links a, .tour-dock-controls > .text-button, .tour-dock-controls .small-button { font-size: 14px; }
+.tour-dock-top strong { font-size: 18px; }
+.tour-dock-card { overflow-y: auto; max-height: 65vh; }
+@media (max-width: 1500px) {
+  .kpi-story-grid { grid-template-columns: minmax(0,1fr); }
+  .kpi-line-chart { max-width: 900px; max-height: none; margin-left: auto; margin-right: auto; }
+}
+@media (max-width: 1050px) {
+  .kpi-grid, .insight-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .analysis-charts { grid-template-columns: minmax(0,1fr); }
+  .owner-sidebar nav > a { font-size: 14px; }
+}
+@media (max-width: 700px) {
+  body { font-size: 16px; }
+  .store-header nav { font-size: 14px; gap: 14px; }
+  .hero-copy > p, .product-description { font-size: 16px; }
+  .product-title h3 { font-size: 22px; }
+  .product-info > p, .add-button { font-size: 14px; }
+  .owner-page-heading h1 { font-size: 29px; }
+  .kpi-label { font-size: 15px; min-height: 0; }
+  .kpi-card > strong { font-size: 30px; }
+  .dataset-tabs { grid-template-columns: 1fr; }
+  .dataset-tabs button > strong { font-size: 16px; }
+  .trend-intro-stats { grid-template-columns: 1fr; }
+  .story-value-row > div:first-child > strong { font-size: 34px; }
+  .trend-change { max-width: 100%; }
+  .form-grid, .form-row { grid-template-columns: minmax(0,1fr); }
+  .tour-dock-card { max-height: 48vh; }
+}
+@media (max-width: 420px) {
+  .kpi-grid, .insight-cards { grid-template-columns: minmax(0,1fr); }
+  .point-detail-row { flex-wrap: wrap; }
+}
