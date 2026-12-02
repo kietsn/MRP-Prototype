@@ -450,8 +450,18 @@
     return {state:next,count:recipients.length};
   }
 
+  // Clear demo analytics without resetting the customer cart, custom codes or real demo signups.
+  function clearDemoOrders(state) {
+    const next = clone(state);
+    next.orders = [];
+    next.journeys = [];
+    next.currentJourneyId = null;
+    next.cartContacts = (next.cartContacts || []).filter(c => !c.generated).map(c => ({...c, journeyId:null}));
+    next.newsletter = (next.newsletter || []).filter(c => !c.generated);
+    return next;
+  }
   const api = {
-    generateOrders, subscribe, saveCartContact, EMAIL_TEMPLATES, emailRecipients, sendDemoEmail,
+    clearDemoOrders, generateOrders, subscribe, saveCartContact, EMAIL_TEMPLATES, emailRecipients, sendDemoEmail,
     PRODUCTS,
     CODES,
     STATUSES,

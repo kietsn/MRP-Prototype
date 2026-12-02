@@ -328,6 +328,14 @@ document.addEventListener('click', async e => {
         Scope: 'Synthetic scenario; not measured causal impact'
       })));
     }
+    if (action === 'clear-demo-orders') confirmAction('Clear all demo orders?', 'This deletes manual and generated demo orders, recorded visits and generated contacts in this browser, and resets Demo Store KPIs. Your cart, promo codes, manually saved contacts and sent email history stay. Dataset 1 and Dataset 2 are unchanged.', () => {
+      App.state = Commerce.clearDemoOrders(App.state);
+      saveState();
+      resetAnalysis('Demo');
+      App.trends = {...defaultTrends(), dataset:'Demo'};
+      render();
+      toast('Demo orders and analytics cleared.');
+    });
     if (action === 'reset-store') confirmAction('Reset demo store?', 'This removes this browser’s cart, visits, demo orders, contacts and email history. Your promo codes stay available.', () => {
       App.state = {...Commerce.blankState(), customCodes: App.state.customCodes || []};
       saveState();

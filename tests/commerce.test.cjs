@@ -294,3 +294,26 @@ test('Email groups deduplicate contacts, exclude converted carts, and simulate d
   assert.equal(sent.state.emailHistory[0].recipients[0].email,'news@example.com');
   assert.throws(()=>C.sendDemoEmail(s,{segment:'cart',recipient:'all',subject:'Hello',body:'Demo'}));
 });
+
+
+test('Clear demo orders resets manual and generated analytics without resetting cart or contacts', () => {
+  let s = C.checkout(cart('original',1), fields,NOW).state;
+  s = C.generateOrders(s,3,NOW);
+  s = C.subscribe(s,{email:'manual@example.com'},NOW);
+  s = C.updateCart(s,'mango',1);
+  s = C.createCode(s,{code:'CLEAR15',percent:15,channel:'Paid Social'});
+  s = C.sendDemoEmail(s,{segment:'newsletter',recipient:'manual@example.com',subject:'Hello',body:'Demo'},NOW).state;
+  const cleared = C.clearDemoOrders(s);
+  assert.equal(cleared.orders.length,0);
+  assert.equal(cleared.journeys.length,0);
+  assert.equal(cleared.currentJourneyId,null);
+  assert.equal(E.kpis(cleared.journeys,true).orders,0);
+  assert.equal(E.kpis(cleared.journeys,true).revenue,0);
+  assert.equal(C.available(cleared,'original'),C.product('original').stock);
+  assert.equal(cleared.newsletter.length,1);
+  assert.equal(cleared.emailHistory.length,1);
+  assert.equal(cleared.cart.length,1);
+  assert.equal(cleared.customCodes[0].code,'CLEAR15');
+  assert.equal(s.orders.length,4);
+  assert.equal(C.checkout(cleared,fields,NOW).state.orders.length,1);
+});

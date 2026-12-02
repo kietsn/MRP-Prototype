@@ -46,7 +46,7 @@ const Owner = (() => {
   }
 
   function demoGenerator() {
-    return `<section class="panel demo-generator"><div><div class="eyebrow">SIMULATED ACTIVITY</div><h2>Generate demo orders</h2><p>Choose 1–100 orders. Creates a labelled synthetic batch, with supporting visitor journeys, based on Dataset 2 proportions. Replaces the previous generated batch, not manual orders. Does not use inventory.</p></div><form id="generate-orders-form" class="inline-form"><label>Number of orders<input name="count" type="number" min="1" max="100" step="1" value="41" required></label><button class="button primary" type="submit">Generate demo orders</button></form></section>`;
+    return `<section class="panel demo-generator"><div><div class="eyebrow">SIMULATED ACTIVITY</div><h2>Generate demo orders</h2><p>Choose 1–100 orders. Creates a labelled synthetic batch, with supporting visitor journeys, based on Dataset 2 proportions. Replaces the previous generated batch, not manual orders. Does not use inventory.</p></div><form id="generate-orders-form" class="inline-form"><label>Number of orders<input name="count" type="number" min="1" max="100" step="1" value="41" required></label><button class="button primary" type="submit">Generate demo orders</button><button class="button outline" type="button" data-action="clear-demo-orders">Clear demo orders</button></form></section>`;
   }
 
   function emails() {
