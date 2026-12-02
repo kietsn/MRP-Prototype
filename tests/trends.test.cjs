@@ -144,3 +144,16 @@ test('Invalid dates and repeated journeys cannot inflate a period', () => {
   const actual = T.series([row, {...row}, {...row, Journey_ID: 'bad', Session_Date: 'bad'}], bins);
   assert.equal(actual[0].orders, 1);
 });
+
+
+test('Demo trend and CSV include direct code orders without counting them as digital', () => {
+  const row = {...D.Dataset1.find(E.bought), Journey_ID: 'demo-code', Order_ID: 'demo-order', Session_Date: '2026-11-28', Campaign_Platform: 'Direct / untagged', Discount_Code_Used: 'Yes'};
+  const view = T.makeView(D, [row], {dataset: 'Demo'});
+  assert.equal(view.lines[0].total.promoRate, 100);
+  assert.equal(view.lines[0].points.at(-1).promoRate, 100);
+  const exported = T.exportRows(view).at(-1);
+  assert.equal(exported.Digital_Code_Orders, 0);
+  assert.equal(exported.All_Code_Orders, 1);
+  assert.equal(exported.Promo_Eligible_Journeys, 1);
+  assert.match(UI.render(view, {dataset: 'Demo', demoGrouping: 'day', channel: 'All channels'}), /1 code orders \/ 1 store journeys/);
+});

@@ -32,9 +32,9 @@
     }));
   }
 
-  function series(rows, bins, channel = 'All channels') {
+  function series(rows, bins, channel = 'All channels', demo = false) {
     const valid = unique(rows).filter(r => day(r.Session_Date) !== null && matchChannel(r, channel));
-    return bins.map(bin => ({...bin, ...E.kpis(valid.filter(r => r.Session_Date >= bin.from && r.Session_Date <= bin.to))}));
+    return bins.map(bin => ({...bin, ...E.kpis(valid.filter(r => r.Session_Date >= bin.from && r.Session_Date <= bin.to), demo)}));
   }
 
   function demoBins(rows, grouping = 'day') {
@@ -61,7 +61,7 @@
       const rows = id === 'Demo' ? demo : data[id];
       const bins = id === 'Demo' ? demoBins(rows, filters.demoGrouping || 'day') : boundaries(rows, Number(filters.periods || 10));
       const selected = unique(rows).filter(r => day(r.Session_Date) !== null && matchChannel(r, channel) && bins.length && r.Session_Date >= bins[0].from && r.Session_Date <= bins[bins.length - 1].to);
-      return {id, label, color: id === 'Dataset1' ? '#a24d22' : '#216453', points: series(rows, bins, channel), total: E.kpis(selected)};
+      return {id, label, color: id === 'Dataset1' ? '#a24d22' : '#216453', points: series(rows, bins, channel, id === 'Demo'), total: E.kpis(selected, id === 'Demo')};
     });
     return {dataset, channel, compare, lines, count: lines[0]?.points.length || 0, isDemo: dataset === 'Demo'};
   }
@@ -87,6 +87,7 @@
       Journeys: p.journeys, Eligible_Digital_Journeys: p.digital, Tagged_Digital_Journeys: p.tagged,
       Completed_Sales: p.orders, Orders_With_Source_Evidence: p.evidence,
       Valid_Discovery_Answers: p.responses, Digital_Code_Orders: p.promo,
+      ...(view.isDemo ? {All_Code_Orders: p.allPromo, Promo_Eligible_Journeys: p.journeys} : {}),
       Digital_Tracking_Percent: p.tracking, Discovery_Coverage_Percent: p.coverage,
       Promo_Conversion_Percent: p.promoRate, Net_Revenue_USD: p.revenue,
       Scope: view.isDemo ? 'Browser demonstration; no real payments' : 'Synthetic scenario; not observed business outcomes'

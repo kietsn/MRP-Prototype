@@ -51,9 +51,9 @@ const UI = (() => {
   const empty = (title, body, action = '') => `<div class="empty-state"><div class="empty-icon">${icon('bag')}</div><h2>${title}</h2><p>${body}</p>${action}</div>`;
   const status = v => `<span class="status ${v.toLowerCase()}">${esc(v)}</span>`;
 
-  function kpiCards(k) {
+  function kpiCards(k, isDemo = false) {
     return `<div class="kpi-grid">${[
- ['Orders with Source Evidence',integer(k.evidence),`${k.evidence} of ${k.orders} completed orders`,'link'],['Digital Tracking Completeness',pct(k.tracking),`${k.tagged} tagged / ${k.digital} eligible journeys`,'chart'],['Discovery Response Coverage',pct(k.coverage),`${k.responses} valid answers / ${k.orders} orders`,'orders'],['Promo Code Conversion Rate',pct(k.promoRate),`Proxy · ${k.promo} digital code orders / ${k.digital} journeys`,'compare'],['Net Revenue',usd(k.revenue),'Product revenue after discounts · before costs','bag'],['Completed Sales',integer(k.orders),'Unique completed orders','check']
+ ['Orders with Source Evidence',integer(k.evidence),`${k.evidence} of ${k.orders} completed orders`,'link'],['Digital Tracking Completeness',pct(k.tracking),`${k.tagged} tagged / ${k.digital} eligible journeys`,'chart'],['Discovery Response Coverage',pct(k.coverage),`${k.responses} valid answers / ${k.orders} orders`,'orders'],['Promo Code Conversion Rate',pct(k.promoRate),isDemo ? `Demo proxy · ${k.allPromo} code orders / ${k.journeys} store journeys` : `Proxy · ${k.promo} digital code orders / ${k.digital} journeys`,'compare'],['Net Revenue',usd(k.revenue),'Product revenue after discounts · before costs','bag'],['Completed Sales',integer(k.orders),'Unique completed orders','check']
  ].map(([name,value,detail,symbol])=>`<section class="kpi-card"><div class="kpi-label">${name}${icon(symbol)}</div><strong>${value}</strong><p>${detail}</p></section>`).join('')}</div>`;
   }
 

@@ -7,11 +7,11 @@ const TrendDashboard = (() => {
   const range = p => p.from === p.to ? date(p.from) : date(p.from) + ' – ' + date(p.to);
   const direction = v => v > 1e-9 ? 'up' : v < -1e-9 ? 'down' : 'flat';
 
-  function basis(p, metric) {
+  function basis(p, metric, isDemo = false) {
     if (metric.key === 'evidence') return `${p.evidence} of ${p.orders} completed ${p.orders === 1 ? 'order' : 'orders'} have evidence${p.orders ? ' · ' + pct(100 * p.evidence / p.orders) + ' coverage' : ''}.`;
     if (metric.key === 'tracking') return `${p.tagged} complete tags / ${p.digital} eligible digital journeys.`;
     if (metric.key === 'coverage') return `${p.responses} valid ${p.responses === 1 ? 'answer' : 'answers'} / ${p.orders} completed ${p.orders === 1 ? 'order' : 'orders'}.`;
-    if (metric.key === 'promoRate') return `${p.promo} digital code orders / ${p.digital} eligible digital journeys.`;
+    if (metric.key === 'promoRate') return isDemo ? `${p.allPromo} code orders / ${p.journeys} store journeys.` : `${p.promo} digital code orders / ${p.digital} eligible digital journeys.`;
     if (metric.key === 'revenue') return `${p.orders} completed ${p.orders === 1 ? 'order' : 'orders'} · product revenue after discounts.`;
     return `${p.orders} unique completed ${p.orders === 1 ? 'order' : 'orders'} / ${p.journeys} journeys.`;
   }
@@ -20,7 +20,7 @@ const TrendDashboard = (() => {
     if (!view.count) return '<p class="muted">No demo activity yet. Browse the store and place a demo order to begin.</p>';
     return view.lines.map(line => {
       const p = line.points[index];
-      return `<div class="point-detail-row"><span class="line-dot ${line.id === 'Dataset1' ? 'baseline' : 'outcome'}"></span><div><strong>${esc(line.label)} · ${esc(p.label)}</strong><span>${esc(range(p))}</span><small>${esc(basis(p, metric))}</small></div><b>${format(p[metric.key], metric)}</b></div>`;
+      return `<div class="point-detail-row"><span class="line-dot ${line.id === 'Dataset1' ? 'baseline' : 'outcome'}"></span><div><strong>${esc(line.label)} · ${esc(p.label)}</strong><span>${esc(range(p))}</span><small>${esc(basis(p, metric, view.isDemo))}</small></div><b>${format(p[metric.key], metric)}</b></div>`;
     }).join('');
   }
 
@@ -29,7 +29,7 @@ const TrendDashboard = (() => {
     if (!points.length) return {latest: 'There are no activity dates to compare yet.', movement: 'A line will appear as dated demo activity is recorded.', tone: 'flat'};
     const last = points[points.length - 1], previous = points[points.length - 2];
     let tone = 'flat', latest;
-    if (!Number.isFinite(last[key])) latest = `${last.label}: no ${key === 'coverage' ? 'completed orders' : 'eligible digital journeys'}, so this rate is N/A.`;
+    if (!Number.isFinite(last[key])) latest = `${last.label}: no ${key === 'coverage' ? 'completed orders' : key === 'promoRate' && view.isDemo ? 'store journeys' : 'eligible digital journeys'}, so this rate is N/A.`;
     else if (!previous || !Number.isFinite(previous[key])) latest = `${last.label}: ${format(last[key], metric)}. The previous period has no valid rate to compare.`;
     else {
       const delta = last[key] - previous[key]; tone = direction(delta);
@@ -53,7 +53,8 @@ const TrendDashboard = (() => {
       movement += worst ? ` Largest fall: ${worst.from.label} → ${worst.to.label}, ${signed(worst.value, metric)}.` : ' No fall between adjacent valid periods.';
     }
     if (['coverage', 'evidence'].includes(key) && last.orders < 5) movement += ` The latest period has only ${last.orders} ${last.orders === 1 ? 'order' : 'orders'}; small counts can make the result move sharply.`;
-    if (key === 'promoRate' && line.total.promo < 5) movement += ` Only ${line.total.promo} digital code orders are in this whole selection, so this result is limited.`;
+    const codeOrders = view.isDemo ? line.total.allPromo : line.total.promo;
+    if (key === 'promoRate' && codeOrders < 5) movement += ` Only ${codeOrders} ${view.isDemo ? 'code orders' : 'digital code orders'} are in this whole selection, so this result is limited.`;
     return {latest, movement, tone};
   }
 
@@ -97,6 +98,7 @@ const TrendDashboard = (() => {
   }
 
   function card(view, metric, index) {
+    if (view.isDemo && metric.key === 'promoRate') metric = {...metric, question: 'How often do store journeys end in a code order?', formula: 'Completed orders using a discount code ÷ all demo store journeys × 100. Includes direct, referral and social visits. This demo proxy is broader than the fixed digital-only scenario metric.'};
     const current = view.lines[view.lines.length - 1], total = current.total[metric.key];
     const previous = view.compare ? view.lines[0].total[metric.key] : null;
     const delta = Number.isFinite(total) && Number.isFinite(previous) ? total - previous : null;

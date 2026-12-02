@@ -28,7 +28,7 @@
   const pct = (n, d) => d ? 100 * n / d : null;
 
   // Calculate the six KPIs from the selected rows, using unique IDs.
-  function kpis(rows) {
+  function kpis(rows, demo = false) {
     const journeys = [...new Map(rows.map(r => [r.Journey_ID, r])).values()];
     const orders = [...new Map(journeys.filter(bought).map(r => [r.Order_ID, r])).values()];
     const d = journeys.filter(digital),
@@ -36,6 +36,7 @@
       v = orders.filter(response).length,
       c = d.filter(tags).length;
     const promo = orders.filter(r => digital(r) && norm(r.Discount_Code_Used) === 'yes').length;
+    const allPromo = orders.filter(r => norm(r.Discount_Code_Used) === 'yes').length;
     return {
       journeys: journeys.length,
       orders: orders.length,
@@ -44,11 +45,12 @@
       evidence: e,
       responses: v,
       promo,
-      allPromo: orders.filter(r => norm(r.Discount_Code_Used) === 'yes').length,
+      allPromo,
       revenue: orders.reduce((s, r) => s + cents(r.Net_Revenue_USD), 0) / 100,
       tracking: pct(c, d.length),
       coverage: pct(v, orders.length),
-      promoRate: pct(promo, d.length)
+      // Demo visits can redeem codes without social campaign tags. Fixed scenarios retain the digital proxy.
+      promoRate: demo ? pct(allPromo, journeys.length) : pct(promo, d.length)
     };
   }
 

@@ -240,3 +240,22 @@ test('Friend referral links record Word of Mouth without changing the social-pla
   assert.equal(JSON.stringify(out.state).includes('4242 4242 4242 4242'), false);
   assert.equal(Object.hasOwn(out.order, 'cvv'), false);
 });
+
+
+test('Demo promo conversion includes direct and referral codes, but fixed proxy stays digital-only', () => {
+  const direct = C.checkout(C.applyCode(cart(), 'SOCIAL10'), fields, NOW);
+  let s = direct.state;
+  assert.equal(E.kpis(s.journeys, true).promoRate, 100);
+  assert.equal(E.kpis(s.journeys).promoRate, null);
+  s = C.beginJourney(s, '?utm_source=friend_referral&utm_medium=referral&utm_campaign=shared_link', NOW, true);
+  s = C.updateCart(s, 'original', 1);
+  const referral = C.checkout(C.applyCode(s, 'FRIEND10'), fields, NOW);
+  s = C.beginJourney(referral.state, '', NOW, true);
+  s = C.updateCart(s, 'original', 1);
+  const plain = C.checkout(s, fields, NOW);
+  assert.equal(E.kpis(plain.state.journeys, true).allPromo, 2);
+  assert.equal(E.kpis(plain.state.journeys, true).promoRate, 100 * 2 / 3);
+  assert.equal(E.kpis(plain.state.journeys, true).tracking, null);
+  const cancelled = C.updateStatus(plain.state, referral.order.id, 'Cancelled');
+  assert.equal(E.kpis(cancelled.journeys, true).promoRate, 100 / 3);
+});
