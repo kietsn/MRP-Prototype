@@ -26,6 +26,7 @@ const App = {
     search: '',
     status: 'All statuses'
   },
+  emailSegment: 'purchased',
   route: '',
   confirmAction: null
 };
@@ -33,6 +34,10 @@ const App = {
 function loadState() {
   try {
     const s = JSON.parse(localStorage.getItem(App.storageKey));
+    if (s && Array.isArray(s.journeyKeys) && Array.isArray(s.journeyRows)) {
+      s.journeys = s.journeyRows.map(row=>Object.fromEntries(s.journeyKeys.map((key,i)=>[key,row[i]])));
+      delete s.journeyKeys; delete s.journeyRows;
+    }
     if (s && s.version === 1 && Array.isArray(s.cart) && Array.isArray(s.orders) && Array.isArray(s.journeys) && Number.isInteger(s.sequence) && !Evidence.validate(s.journeys).errors.length && s.cart.every(i => Commerce.product(i.id) && Number.isInteger(i.qty) && i.qty > 0 && i.qty <= 10)) App.state = s;
   } catch (e) {
     console.warn('Demo storage could not be loaded. Starting with a fresh in-memory state.');
@@ -42,7 +47,10 @@ function loadState() {
 
 function saveState() {
   try {
-    localStorage.setItem(App.storageKey, JSON.stringify(App.state));
+    const {journeys,...rest} = App.state;
+    const journeyKeys = [...new Set(journeys.flatMap(r=>Object.keys(r)))];
+    const journeyRows = journeys.map(r=>journeyKeys.map(key=>r[key]??null));
+    localStorage.setItem(App.storageKey, JSON.stringify({...rest,journeyKeys,journeyRows}));
   } catch (e) {
     toast('Browser storage is unavailable. Keep this tab open to retain this demo.');
   }
@@ -77,7 +85,7 @@ function render() {
   if (route.startsWith('owner/order/')) html = Owner.orderDetail(route.slice(12));
   else if (route.startsWith('owner/')) {
     const view = route.slice(6);
-    html = (['overview', 'orders', 'trends', 'analysis', 'comparison', 'capture', 'methods', 'guide'].includes(view) ? Owner[view] : Owner.overview)();
+    html = (['overview', 'orders', 'trends', 'analysis', 'comparison', 'capture', 'emails', 'methods', 'guide'].includes(view) ? Owner[view] : Owner.overview)();
   } else if (route.startsWith('product/')) html = Storefront.productPage(route.slice(8));
   else if (route.startsWith('order/')) html = Storefront.confirmation(route.slice(6));
   else html = ({
@@ -158,6 +166,7 @@ document.addEventListener('change', e => {
     App.catalog[el.id === 'heat-filter' ? 'heat' : 'sort'] = el.value;
     refreshProductGrid();
   }
+  if (el.id === 'email-segment') { App.emailSegment = el.value; render(); }
   if (el.id === 'order-status-filter') {
     App.orderFilters.status = el.value;
     render();
@@ -319,7 +328,7 @@ document.addEventListener('click', async e => {
         Scope: 'Synthetic scenario; not measured causal impact'
       })));
     }
-    if (action === 'reset-store') confirmAction('Reset demo store?', 'This removes this browser’s cart, visits and demo orders. Your promo codes stay available.', () => {
+    if (action === 'reset-store') confirmAction('Reset demo store?', 'This removes this browser’s cart, visits, demo orders, contacts and email history. Your promo codes stay available.', () => {
       App.state = {...Commerce.blankState(), customCodes: App.state.customCodes || []};
       saveState();
       render();
@@ -367,6 +376,26 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const fields = Object.fromEntries(new FormData(form));
   try {
+    if (form.id === 'generate-orders-form') {
+      App.state = Commerce.generateOrders(App.state, fields.count);
+      saveState();
+      resetAnalysis('Demo');
+      navigate('owner/analysis');
+      toast(fields.count + ' simulated orders and supporting journeys generated.');
+    }
+    if (form.id === 'newsletter-form') {
+      App.state = Commerce.subscribe(App.state, fields);
+      saveState(); render(); toast('Demo newsletter subscription saved.');
+    }
+    if (form.id === 'cart-reminder-form') {
+      App.state = Commerce.saveCartContact(App.state, fields);
+      saveState(); render(); toast('Demo cart reminder contact saved.');
+    }
+    if (form.id === 'followup-form') {
+      const result = Commerce.sendDemoEmail(App.state, {...fields,segment:App.emailSegment});
+      App.state = result.state;
+      saveState(); render(); toast('Simulated email recorded for '+result.count+' recipient(s). No real email sent.');
+    }
     if (form.id === 'product-form') {
       const id = form.dataset.id,
         qty = App.state.cart.find(i => i.id === id)?.qty || 0;

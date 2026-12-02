@@ -259,3 +259,38 @@ test('Demo promo conversion includes direct and referral codes, but fixed proxy 
   const cancelled = C.updateStatus(plain.state, referral.order.id, 'Cancelled');
   assert.equal(E.kpis(cancelled.journeys, true).promoRate, 100 / 3);
 });
+
+test('Generated demo batches approximate Dataset 2, replace only synthetic data and do not use inventory', () => {
+  const manual = C.checkout(cart('original',1), fields,NOW).state;
+  const stock = C.available(manual,'original');
+  for(const n of [1,41,100]) {
+    const s = C.generateOrders(manual,n,NOW,()=>0.4);
+    const generated = s.journeys.filter(r=>r.Customer_Type==='Generated demo visitor');
+    const k = E.kpis(generated,true);
+    assert.equal(k.orders,n);
+    assert.ok(k.tracking>=99);
+    assert.ok(k.coverage>=70);
+    assert.ok(k.evidence/n>=0.92);
+    assert.ok(k.promoRate>=0.32);
+    assert.equal(C.available(s,'original'),stock);
+    assert.equal(E.validate(s.journeys).errors.length,0);
+    const replaced = C.generateOrders(s,3,NOW,()=>0.6);
+    assert.equal(replaced.orders.length,4);
+    assert.equal(replaced.orders.filter(o=>!o.generated).length,1);
+  }
+  assert.throws(()=>C.generateOrders(manual,101,NOW));
+});
+test('Email groups deduplicate contacts, exclude converted carts, and simulate delivery only',()=>{
+  let s = C.saveCartContact(cart(),{email:'buyer@example.com'},NOW);
+  s = C.subscribe(s,{email:'news@example.com'},NOW);
+  s = C.subscribe(s,{email:'NEWS@example.com'},NOW);
+  assert.equal(C.emailRecipients(s,'cart').length,1);
+  assert.equal(C.emailRecipients(s,'newsletter').length,1);
+  s = C.checkout(s,{...fields,email:'buyer@example.com'},NOW).state;
+  assert.equal(C.emailRecipients(s,'cart').length,0);
+  assert.equal(C.emailRecipients(s,'purchased').length,1);
+  const sent = C.sendDemoEmail(s,{segment:'newsletter',recipient:'all',subject:'Hello',body:'Demo message'},NOW);
+  assert.equal(sent.count,1);
+  assert.equal(sent.state.emailHistory[0].recipients[0].email,'news@example.com');
+  assert.throws(()=>C.sendDemoEmail(s,{segment:'cart',recipient:'all',subject:'Hello',body:'Demo'}));
+});

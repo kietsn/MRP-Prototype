@@ -117,13 +117,16 @@
     currentJourneyId: null,
     promoCode: '',
     customCodes: [],
+    cartContacts: [],
+    newsletter: [],
+    emailHistory: [],
     sequence: 1001
   });
 
   function available(state, id) {
     const p = product(id);
     if (!p) return 0;
-    return Math.max(0, p.stock - state.orders.filter(o => o.status !== 'Cancelled').flatMap(o => o.items).filter(i => i.id === id).reduce((n, i) => n + i.qty, 0));
+    return Math.max(0, p.stock - state.orders.filter(o => o.status !== 'Cancelled' && !o.generated).flatMap(o => o.items).filter(i => i.id === id).reduce((n, i) => n + i.qty, 0));
   }
 
   function updateCart(state, id, quantity) {
@@ -341,7 +344,114 @@
     next.journeys.find(j => j.Journey_ID === o.journeyId).Survey_Discovery_Channel = answer;
     return next;
   }
+
+  // A generated batch is a labelled simulation, not a sample of measured performance.
+  // Replace previous generated activity while retaining real browser demo checkouts and signups.
+  function generateOrders(state, count, now = new Date().toISOString(), random = Math.random) {
+    const n = Number(count);
+    if (!Number.isInteger(n) || n < 1 || n > 100) throw Error('Choose a whole number from 1 to 100.');
+    const next = clone(state);
+    next.orders = next.orders.filter(o => !o.generated);
+    next.journeys = next.journeys.filter(r => r.Customer_Type !== 'Generated demo visitor');
+    next.cartContacts = (next.cartContacts || []).filter(c => !c.generated);
+    next.newsletter = (next.newsletter || []).filter(c => !c.generated);
+    const pick = a => a[Math.min(a.length - 1, Math.floor(random() * a.length))];
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const days = () => new Date(Date.parse(now) - Math.floor(random() * 14) * 86400000).toISOString();
+    const social = () => {
+      const source = pick(['instagram','facebook','tiktok']), medium = pick(['paid_social','paid_social','influencer']);
+      return {query: '?utm_source='+source+'&utm_medium='+medium+'&utm_campaign=demo_sauce', answer: medium === 'influencer' ? 'Influencer' : 'Paid Social', code: medium === 'influencer' ? 'CREATOR10' : 'SOCIAL10'};
+    };
+    const offline = () => pick([{query:'',answer:'Farmers Market',code:'MARKET10'},{query:'',answer:'Word of Mouth',code:'FRIEND10'},{query:'?utm_source=friend_referral&utm_medium=referral&utm_campaign=demo_friends',answer:'Word of Mouth',code:'FRIEND10'}]);
+    const total = Math.max(n, Math.round(n * (35.8 + random() * 0.8)));
+    const digitalTotal = Math.round(total * 0.572);
+    const digitalOrders = Math.max(1, Math.round(n * (0.55 + random() * 0.04)));
+    const unknown = Math.floor(n * (0.04 + random() * 0.033));
+    const sourced = n - unknown;
+    const responses = Math.min(sourced, Math.max(sourced - digitalOrders, Math.ceil(n * (0.7074 + random() * 0.04))));
+    const nonDigitalSourced = sourced - digitalOrders;
+    const promoCount = Math.max(1, Math.ceil(n * (0.122 + random() * 0.014)));
+    const digitalPromo = Math.min(digitalOrders, promoCount, Math.max(1, Math.ceil(digitalTotal * 0.002331)));
+    const configs = [];
+    for (let i = 0; i < digitalOrders; i++) configs.push({...social(), digital:true, responds:i < responses - nonDigitalSourced, promo:i < digitalPromo});
+    for (let i = 0; i < n - digitalOrders; i++) {
+      const known = i < nonDigitalSourced;
+      configs.push({...offline(), ...(known ? {} : {query:''}), digital:false, responds:known, promo:i < promoCount - digitalPromo});
+    }
+    const baskets = [[['flight',1],['mango',1]],[['flight',1],['ghost',1]],[['ghost',3]],[['mango',2],['ghost',1]],[['original',4]],[['flight',1],['original',1]],[['chipotle',2],['ghost',1]]];
+    const batch = uid('BATCH');
+    const names = ['Alex','Jordan','Taylor','Morgan','Sam','Casey','Riley','Jamie','Avery','Cameron'];
+    const orders = [], journeys = [];
+    for (const [i, c] of shuffle(configs).entries()) {
+      const at = days(), name = pick(names) + ' Demo ' + (i+1), email = 'buyer-'+batch.toLowerCase()+'-'+(i+1)+'@example.com';
+      let mini = beginJourney(blankState(), c.query, at, true);
+      mini.sequence = next.sequence++;
+      mini.cart = pick(baskets).map(([id,qty]) => ({id,qty}));
+      if (c.promo) mini = applyCode(mini,c.code);
+      const result = checkout(mini,{name,email,delivery:'pickup',answer:c.responds?c.answer:'No response'},at);
+      result.order.generated = true;
+      result.state.journeys[0].Customer_Type = 'Generated demo visitor';
+      orders.push(result.order);
+      journeys.push(result.state.journeys[0]);
+    }
+    for (let i = 0; i < total - n; i++) {
+      const at = days(), c = i < digitalTotal - digitalOrders ? social() : offline();
+      const r = beginJourney(blankState(),c.query,at,true).journeys[0];
+      r.Customer_Type = 'Generated demo visitor';
+      journeys.push(r);
+    }
+    next.orders = [...orders,...next.orders].sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+    next.journeys.push(...journeys);
+    const abandoned = Math.max(1,Math.round(n*0.25)), subscribed = Math.max(1,Math.round(n*0.2));
+    const nonbuyers = journeys.filter(r=>!r.Converted);
+    for (let i=0;i<abandoned;i++) next.cartContacts.push({name:pick(names)+' Demo',email:'cart-'+batch.toLowerCase()+'-'+(i+1)+'@example.com',journeyId:nonbuyers[i].Journey_ID,createdAt:days(),generated:true});
+    for (let i=0;i<subscribed;i++) next.newsletter.push({name:pick(names)+' Demo',email:'news-'+batch.toLowerCase()+'-'+(i+1)+'@example.com',createdAt:days(),generated:true});
+    return next;
+  }
+
+  function contact(fields) {
+    const email = String(fields.email || '').trim().toLowerCase(), name = String(fields.name || '').trim().slice(0,100);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 150) throw Error('Enter a valid sample email address.');
+    return {email,name:name || email.split('@')[0]};
+  }
+  function subscribe(state, fields, now = new Date().toISOString()) {
+    const c = contact(fields), next = clone(state);
+    next.newsletter = (next.newsletter || []).filter(x=>x.email.toLowerCase()!==c.email);
+    next.newsletter.unshift({...c,createdAt:now});
+    return next;
+  }
+  function saveCartContact(state, fields, now = new Date().toISOString()) {
+    if (!state.cart.length) throw Error('Add an item to your cart first.');
+    const c = contact(fields), next = clone(state);
+    next.cartContacts = (next.cartContacts || []).filter(x=>x.email.toLowerCase()!==c.email);
+    next.cartContacts.unshift({...c,journeyId:next.currentJourneyId,createdAt:now});
+    return next;
+  }
+  const EMAIL_TEMPLATES = {
+    purchased:{label:'Purchased',subject:'Thanks for your order!',body:'Thank you for shopping with Holy Fuego. We hope you enjoy your sauces. Let us know what you think!'},
+    cart:{label:'Added to cart (not purchased)',subject:'Still thinking about your sauces?',body:'Your favorite sauces are waiting. Come back to the store when you are ready.'},
+    newsletter:{label:'Newsletter subscribers',subject:'A little flavor for your inbox',body:'Thanks for joining our newsletter. Explore our latest sauces and upcoming offers.'}
+  };
+  function emailRecipients(state, segment) {
+    if (!Object.hasOwn(EMAIL_TEMPLATES,segment)) throw Error('Choose a customer group.');
+    const purchases = state.orders.filter(o=>o.status!=='Cancelled');
+    const purchasedEmails = new Set(purchases.map(o=>o.email.toLowerCase()));
+    const rows = segment==='purchased' ? purchases : segment==='cart' ? (state.cartContacts||[]).filter(c=>!purchasedEmails.has(c.email.toLowerCase())) : state.newsletter||[];
+    return [...new Map(rows.map(c=>[c.email.toLowerCase(),{name:c.name,email:c.email.toLowerCase()}])).values()];
+  }
+  function sendDemoEmail(state, fields, now = new Date().toISOString()) {
+    const group = fields.segment, all = emailRecipients(state,group);
+    const recipients = fields.recipient==='all' ? all : all.filter(c=>c.email===fields.recipient);
+    const subject = String(fields.subject||'').trim().slice(0,200), body = String(fields.body||'').trim().slice(0,5000);
+    if (!recipients.length) throw Error('No matching recipients. Add a demo contact first.');
+    if (!subject || !body) throw Error('Enter a subject and message.');
+    const next = clone(state);
+    next.emailHistory = [{id:uid('EMAIL'),segment:group,recipients,subject,body,createdAt:now},...(next.emailHistory||[])].slice(0,100);
+    return {state:next,count:recipients.length};
+  }
+
   const api = {
+    generateOrders, subscribe, saveCartContact, EMAIL_TEMPLATES, emailRecipients, sendDemoEmail,
     PRODUCTS,
     CODES,
     STATUSES,
