@@ -2537,3 +2537,80 @@ overflow:hidden}
 .email-history-item p {white-space:pre-wrap}
 .cart-reminder {margin-top:18px}
 @media(max-width:650px){.newsletter-banner{margin:24px 16px}.newsletter-banner form,.cart-reminder form{width:100%}.newsletter-banner label,.cart-reminder label{flex:1;min-width:180px}}
+
+
+/* Owner workspace: clear, consistent outlines for cards and content boxes. */
+.owner-shell {
+  --owner-card-border: #a6b2a3;
+  --owner-card-radius: 8px;
+}
+.owner-shell .panel,
+.owner-shell .kpi-card,
+.owner-shell .filter-panel,
+.owner-shell .insight-cards article,
+.owner-shell .kpi-story-card,
+.owner-shell .trend-intro,
+.owner-shell .guide-prep,
+.owner-shell .guide-step,
+.owner-shell .guide-presenter,
+.owner-shell .guide-finished,
+.owner-shell .scope-note,
+.owner-shell .point-detail,
+.owner-shell .empty-state,
+.owner-shell .download-grid a,
+.owner-shell .trend-closing-note,
+.owner-shell .dataset-tabs button {
+  border: 1.5px solid var(--owner-card-border);
+  border-radius: var(--owner-card-radius);
+}
+.owner-shell .dataset-tabs button.active {
+  border-color: var(--green);
+}
+.owner-shell .dataset-tabs {
+  margin-bottom: 18px;
+}
+.owner-shell .insight-section {
+  border: 1.5px solid var(--owner-card-border);
+  border-radius: var(--owner-card-radius);
+  padding: 20px;
+  background: var(--paper);
+}
+.owner-shell .table-wrap {
+  border: 1px solid var(--owner-card-border);
+  border-radius: 6px;
+}
+.owner-shell .task-row,
+.owner-shell .task-row:last-child,
+.owner-shell .email-history-item,
+.owner-shell .definitions details,
+.owner-shell .definitions details:last-child {
+  border: 1px solid var(--owner-card-border);
+  border-radius: 6px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.owner-shell .task-row:last-child,
+.owner-shell .email-history-item:last-child,
+.owner-shell .definitions details:last-child {
+  margin-bottom: 0;
+}
+.owner-shell .email-contact-list {
+  border: 1px solid var(--owner-card-border);
+  border-radius: 6px;
+  padding: 10px 14px;
+}
+.owner-shell .trend-intro-stats>div {
+  border: 1px solid var(--owner-card-border);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.owner-shell .kpi-story,
+.owner-shell .kpi-formula {
+  border-top: 1px solid var(--owner-card-border);
+}
+.owner-shell .trend-closing-note {
+  padding: 16px;
+}
+@media(max-width:650px) {
+  .owner-shell .insight-section {padding: 14px;}
+}
