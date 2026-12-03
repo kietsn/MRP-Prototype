@@ -97,6 +97,28 @@ const TrendDashboard = (() => {
     return `<svg class="kpi-line-chart" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="chart-title-${metric.key} chart-desc-${metric.key}"><title id="chart-title-${metric.key}">${esc(metric.name)} by reporting period</title><desc id="chart-desc-${metric.key}">Each point is a period result. Gaps mean the rate has no denominator. Use the period slider or the data table for exact values and dates.</desc>${ticks}<line class="trend-cursor" data-cursor="${metric.key}" x1="${x(n - 1)}" x2="${x(n - 1)}" y1="${top}" y2="${H - bottom}"/>${lines}${labels}</svg>`;
   }
 
+  function formulaBox(view, metric) {
+    const fraction = (numerator, denominator) => '<span class="formula-fraction"><span>'+esc(numerator)+'</span><span>'+esc(denominator)+'</span></span><span>× 100</span>';
+    const expressions = {
+      evidence: 'Count of unique completed orders with at least one valid source signal',
+      revenue: 'Σ (Gross product revenue − Discounts) for completed orders',
+      orders: 'Count of distinct completed Order IDs'
+    };
+    const rates = {
+      tracking: ['Digital journeys with complete tags','Total eligible digital journeys','tagged','digital'],
+      coverage: ['Completed orders with a valid discovery answer','Total completed orders','responses','orders'],
+      promoRate: view.isDemo ? ['Completed orders using promo codes','Total store journeys','allPromo','journeys'] : ['Digital completed orders using promo codes','Total eligible digital journeys','promo','digital']
+    };
+    const rate = rates[metric.key];
+    const equation = rate ? fraction(rate[0],rate[1]) : esc(expressions[metric.key]);
+    return `<div class="formula-box"><div class="formula-equation">${equation}</div><div class="formula-examples">${view.lines.map(line => {
+      const k = line.total;
+      const result = format(k[metric.key],metric);
+      const calculation = rate ? (k[rate[3]] ? integer(k[rate[2]])+' ÷ '+integer(k[rate[3]])+' × 100 = '+result : integer(k[rate[2]])+' ÷ 0 → N/A') : metric.key === 'evidence' ? 'Count of sourced orders = '+result : metric.key === 'revenue' ? 'Sum of order net revenue = '+result : 'Count of completed orders = '+result;
+      return `<div><strong>${esc(line.label)}</strong><span>${esc(calculation)}</span></div>`;
+    }).join('')}</div></div>`;
+  }
+
   function card(view, metric, index) {
     if (view.isDemo && metric.key === 'promoRate') metric = {...metric, question: 'How often do store journeys end in a code order?', formula: 'Completed orders using a discount code ÷ all demo store journeys × 100. Includes direct, referral and social visits. This demo proxy is broader than the fixed digital-only scenario metric.'};
     const current = view.lines[view.lines.length - 1], total = current.total[metric.key];
@@ -104,7 +126,7 @@ const TrendDashboard = (() => {
     const delta = Number.isFinite(total) && Number.isFinite(previous) ? total - previous : null;
     const story = narrative(view, metric);
     const subtitle = view.compare ? 'Dataset 2 · whole selection' : 'Whole selection';
-    return `<article class="kpi-story-card" id="kpi-story-${metric.key}"><div class="kpi-story-header"><div class="eyebrow">${String(index + 1).padStart(2, '0')} / ${metric.unit === 'percent' ? 'RATE' : metric.unit === 'USD' ? 'PRODUCT REVENUE' : 'ORDER COUNT'}</div><h2>${metric.name}</h2><p>${metric.question}</p></div><div class="story-value-row"><div><strong>${format(total, metric)}</strong><span>${subtitle}</span></div>${view.compare ? `<div class="trend-change ${direction(delta || 0)}"><b>${delta === null ? 'N/A' : signed(delta, metric)}</b><span>vs Dataset 1 total${metric.unit === 'percent' ? ' rate' : ''}</span></div>` : `<div class="trend-change ${story.tone}"><b>${story.tone === 'up' ? '↑ Increased' : story.tone === 'down' ? '↓ Decreased' : 'Latest period'}</b><span>vs previous period</span></div>`}</div><div class="line-legend">${view.lines.map(l => `<span><i class="legend-line ${l.id === 'Dataset1' ? 'baseline' : 'outcome'}"></i>${esc(l.label)}</span>`).join('')}</div>${chart(view, metric)}${view.count ? `<label class="period-slider-label" for="period-${metric.key}">Inspect a period <span data-period-label="${metric.key}">${esc(current.points[view.count - 1].label)}</span></label><input class="period-slider" id="period-${metric.key}" type="range" min="0" max="${view.count - 1}" value="${view.count - 1}" step="1" data-trend-slider="${metric.key}" aria-label="Inspect period for ${metric.name}">` : ''}<div class="point-detail" id="point-detail-${metric.key}" aria-live="polite">${pointDetail(view, metric, Math.max(0, view.count - 1))}</div><div class="kpi-story"><h3>What changed?</h3><p class="latest-change ${story.tone}">${esc(story.latest)}</p><p>${esc(story.movement)}</p><h3>What should the owner do?</h3><p>${metric.action}</p></div><details class="kpi-formula"><summary>How this KPI is calculated</summary><p>${metric.formula}</p>${metric.unit === 'percent' ? '<p>Overall rates use the total numerator and denominator. N/A means no eligible records; it is shown as a gap, not as 0%.</p>' : ''}</details></article>`;
+    return `<article class="kpi-story-card" id="kpi-story-${metric.key}"><div class="kpi-story-header"><div class="eyebrow">${String(index + 1).padStart(2, '0')} / ${metric.unit === 'percent' ? 'RATE' : metric.unit === 'USD' ? 'PRODUCT REVENUE' : 'ORDER COUNT'}</div><h2>${metric.name}</h2><p>${metric.question}</p></div><div class="story-value-row"><div><strong>${format(total, metric)}</strong><span>${subtitle}</span></div>${view.compare ? `<div class="trend-change ${direction(delta || 0)}"><b>${delta === null ? 'N/A' : signed(delta, metric)}</b><span>vs Dataset 1 total${metric.unit === 'percent' ? ' rate' : ''}</span></div>` : `<div class="trend-change ${story.tone}"><b>${story.tone === 'up' ? '↑ Increased' : story.tone === 'down' ? '↓ Decreased' : 'Latest period'}</b><span>vs previous period</span></div>`}</div><div class="line-legend">${view.lines.map(l => `<span><i class="legend-line ${l.id === 'Dataset1' ? 'baseline' : 'outcome'}"></i>${esc(l.label)}</span>`).join('')}</div>${chart(view, metric)}${view.count ? `<label class="period-slider-label" for="period-${metric.key}">Inspect a period <span data-period-label="${metric.key}">${esc(current.points[view.count - 1].label)}</span></label><input class="period-slider" id="period-${metric.key}" type="range" min="0" max="${view.count - 1}" value="${view.count - 1}" step="1" data-trend-slider="${metric.key}" aria-label="Inspect period for ${metric.name}">` : ''}<div class="point-detail" id="point-detail-${metric.key}" aria-live="polite">${pointDetail(view, metric, Math.max(0, view.count - 1))}</div><div class="kpi-story"><h3>What changed?</h3><p class="latest-change ${story.tone}">${esc(story.latest)}</p><p>${esc(story.movement)}</p><h3>What should the owner do?</h3><p>${metric.action}</p></div><details class="kpi-formula"><summary>How this KPI is calculated</summary>${formulaBox(view, metric)}<p>${metric.formula}</p>${metric.unit === 'percent' ? '<p>Overall rates use the total numerator and denominator. N/A means no eligible records; it is shown as a gap, not as 0%.</p>' : ''}</details></article>`;
   }
 
   function table(view) {

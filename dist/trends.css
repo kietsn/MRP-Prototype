@@ -68,3 +68,14 @@ input.period-slider{display:block;padding:0;min-height:24px;height:24px;width:ca
 @media(min-width:1650px){.kpi-story-header h2{font-size:23px}.kpi-story p{font-size:13px}.point-detail-row strong,.point-detail-row span:not(.line-dot),.point-detail-row small{font-size:11px}}
 @media(max-width:1100px){.trend-intro{grid-template-columns:1fr;gap:24px}.trend-intro-stats{border-left:0;border-top:1px solid #c8d5c8;padding:20px 0 0;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.trend-intro-stats>div{display:block}.trend-intro-stats span{display:block;text-align:left;margin-top:4px}.kpi-story-grid{grid-template-columns:1fr}.kpi-line-chart{max-height:310px}}
 @media(max-width:600px){.trend-intro{padding:23px 20px}.trend-intro h2{font-size:27px}.trend-intro-stats strong{font-size:20px}.trend-intro-stats span{font-size:10px}.kpi-story-header{padding:22px 18px 0}.story-value-row{padding:18px}.line-legend{padding-left:18px;padding-right:18px}.kpi-story{padding:18px 18px 3px}.kpi-formula{padding-left:18px;padding-right:18px}.point-detail{margin-left:18px;margin-right:18px}.story-value-row>div:first-child>strong{font-size:30px}.trend-filter-panel .filters>label{min-width:100%;}.kpi-jump-links{gap:6px 14px}.kpi-jump-links button{font-size:11px}.kpi-story-grid{gap:20px}.point-detail-row>b{font-size:12px}.trend-data-table{padding:18px}}
+
+/* KPI formula and current-selection calculation examples. */
+.owner-shell .formula-box{border:1px solid var(--owner-card-border,#a6b2a3);border-radius:8px;padding:14px;margin:12px 0;background:var(--paper,#fff)}
+.formula-equation{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;text-align:center;font-size:13px;font-weight:600;color:#284b3e;line-height:1.6}
+.formula-fraction{display:inline-flex;flex-direction:column;max-width:100%;text-align:center;min-width:0}
+.formula-fraction>span{padding:4px 6px;overflow-wrap:anywhere}
+.formula-fraction>span:first-child{border-bottom:1.5px solid currentColor}
+.formula-examples{display:grid;gap:8px;margin-top:14px}
+.formula-examples>div{border-top:1px solid #d7dfd3;padding-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;line-height:1.5}
+.formula-examples strong{font-weight:600;color:#53634e}
+.formula-examples span{font-variant-numeric:tabular-nums;color:#263d2d}

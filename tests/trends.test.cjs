@@ -157,3 +157,16 @@ test('Demo trend and CSV include direct code orders without counting them as dig
   assert.equal(exported.Promo_Eligible_Journeys, 1);
   assert.match(UI.render(view, {dataset: 'Demo', demoGrouping: 'day', channel: 'All channels'}), /1 code orders \/ 1 store journeys/);
 });
+
+test('Every KPI displays an explicit formula and correct selection totals', () => {
+  const view = T.makeView(D, [], {dataset:'Compare'});
+  const html = UI.render(view,{dataset:'Compare',periods:'10',channel:'All channels'});
+  assert.equal((html.match(/class="formula-box"/g)||[]).length,6);
+  assert.match(html,/515 ÷ 858 × 100 = 60\.02%/);
+  assert.match(html,/2 ÷ 858 × 100 = 0\.23%/);
+  assert.match(html,/Sum of order net revenue = \$1,811\.82/);
+  const demo = T.makeView(D, [], {dataset:'Demo'});
+  const demoHtml=UI.render(demo,{dataset:'Demo',demoGrouping:'day',channel:'All channels'});
+  assert.match(demoHtml,/Total store journeys/);
+  assert.match(demoHtml,/0 ÷ 0 → N\/A/);
+});
