@@ -2,15 +2,15 @@
 const Walkthrough = (() => {
   const steps = [
     {view: 'Customer', title: 'Find a sauce', seconds: 30, route: 'shop',
-      do: 'Try a search, heat filter or sort. Open a product, check its details and add one bottle to the cart.',
+      do: 'Try a search or heat filter. Open a product and add one bottle. Point out the newsletter signup below the store.',
       see: 'The product list responds to your choices. The product page shows price, ingredients, quantity and stock.',
       say: '“The customer can find a product by flavour, heat or price.”',
-      features: 'Search · categories · heat · sorting · product details · brand story', links: [['shop','Customer store'],['story','Brand story']]},
+      features: 'Search · categories · heat · sorting · product details · brand story · newsletter signup', links: [['shop','Customer store'],['story','Brand story']]},
     {view: 'Customer', title: 'Check the cart', seconds: 25, route: 'cart',
-      do: 'Change the quantity, then add a discount code and select Apply. Keep at least one item for checkout.',
-      see: 'If a valid code is entered, the price updates with the discount. Items can be removed, and the summary shows shipping separately.',
+      do: 'Change the quantity and check the automatically applied SOCIAL10 discount. You can remove or replace it. Point out Save your cart for later.',
+      see: 'The tagged link applies the matching discount. A customer can save their email for a cart reminder. Shipping is shown separately.',
       say: '“The cart checks quantities and shows the cost clearly.”',
-      features: 'Quantity changes · remove items · promo code · order totals', links: [['cart','Cart']]},
+      features: 'Quantity changes · remove items · automatic and manual discounts · cart reminder opt-in · order totals', links: [['cart','Cart']]},
     {view: 'Customer', title: 'Place a demo order', seconds: 40, route: 'checkout',
       do: 'Select Use sample details. Try shipping or pickup, review the sample card details, then Place demo order. Choose a discovery answer and save it.',
       see: 'An order confirmation appears. You can download a receipt and find the order under Your orders.',
@@ -27,28 +27,33 @@ const Walkthrough = (() => {
       say: '“The charts show where a KPI rose or fell, and what the owner should check next.”',
       features: 'Six line charts · scenarios · period slider · channel filter · stories · formulas · exact-value table · CSV export', links: [['owner/trends','KPI Trends']]},
     {view: 'Owner', title: 'Check the records behind the story', seconds: 35, route: 'owner/analysis',
-      do: 'Start with Demo store to see your order. Try a date or channel filter and inspect the records. Switch to Dataset 1 to see the optional attribution models.',
-      see: 'The six KPI cards, source-gap chart and record table use the current selection. Filtered records can be exported.',
+      do: 'Select Demo Store, generate 41 sample orders and inspect the six KPI cards. Show the date/channel filters and Clear demo orders without clicking it. Your manual order stays in the generated batch view.',
+      see: 'The sample orders and supporting visits update the KPIs, charts and record table. The generator replaces the previous sample batch; Clear demo orders clears demo activity. Fixed datasets stay unchanged.',
       say: '“We can trace the dashboard numbers back to individual journeys.”',
-      features: 'Dataset/date/channel filters · record search · source coverage · channel revenue · attribution models · CSV export', links: [['owner/analysis','Data Analysis']]},
+      features: 'Generate 1–100 sample orders · clear demo activity · dataset/date/channel filters · record search · source coverage · channel revenue · attribution models · CSV export', links: [['owner/analysis','Data Analysis']]},
     {view: 'Owner', title: 'Compare the two scenarios', seconds: 25, route: 'owner/comparison',
       do: 'Compare the six KPIs, then look at missing source evidence, the revenue bridge and targets that still need work.',
       see: 'The scenarios contain 32 versus 41 sales and $1,385.90 versus $1,811.82 in net revenue. The comparison and workbook can be downloaded.',
       say: '“This is a synthetic before-and-after scenario. It shows possible improvements, not measured business growth.”',
       features: 'Six-KPI comparison · source gaps · revenue bridge · remaining targets · comparison CSV/workbook', links: [['owner/comparison','Before & after']]},
     {view: 'Owner', title: 'See how evidence is collected', seconds: 30, route: 'owner/capture',
-      do: 'Build a campaign link and inspect its source, medium and campaign. Create a promo code and check its uses, then open Data & methods for the downloads and rules.',
-      see: 'The link can start a tagged customer visit. The code table shows uses, discounts and net product sales. Methods explains the fixed data, browser demo and reset option.',
+      do: 'Build a tagged campaign link and check the matching automatic discount. Generate a Farmers Market QR code and point out Download QR. Check the promo code tracking table.',
+      see: 'Paid Social gets SOCIAL10, Influencer gets CREATOR10, Friend Referral gets FRIEND10, and Farmers Market QR gets MARKET10. Each offers 10% off. The promo table records redemptions.',
       say: '“The prototype shows how we collect evidence, check it and use it to support a decision.”',
-      features: 'Campaign links · promo code creation · redemption tracking · data rules · CSV/workbook/reproduction downloads · demo reset', links: [['owner/capture','Evidence tools'],['owner/methods','Data & methods']]}
+      features: 'Campaign links · automatic discounts · Farmers Market QR generation/download · promo code creation · redemption tracking · data rules · downloads · demo reset', links: [['owner/capture','Evidence tools'],['owner/methods','Data & methods']]},
+    {view: 'Owner', title: 'Follow up with customers', seconds: 30, route: 'owner/emails',
+      do: 'Open Email follow-ups. Choose Purchased, Added to cart, or Newsletter subscribers. Select a recipient, review the subject and message, then send a demo email.',
+      see: 'The selected customers appear in the recipient list, and the message is saved in Sent history. No real email is sent.',
+      say: '“The owner can follow up with buyers, remind customers about their carts, and share offers with subscribers.”',
+      features: 'Customer groups · individual or group recipients · message templates · editable subject and body · simulated send history', links: [['owner/emails','Email follow-ups']]}
   ];
   const clock = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   const startAt = i => steps.slice(0, i).reduce((sum, s) => sum + s.seconds, 0);
-  const quickRoute = [0, 1, 2, 4, 6, 7];
+  const quickRoute = [0, 1, 2, 5, 7, 8];
 
   function content() {
     const {icon, esc} = UI;
-    return `<div class="guide-page"><div class="guide-heading"><span class="eyebrow">CUSTOMER → OWNER → BETTER DECISIONS</span><h1>The demo in 4½ minutes.</h1><p>Follow one customer order into the owner’s workspace. See every main feature without needing to read the code.</p><div class="guide-actions"><button class="button primary" data-action="tour-start">Start the full walkthrough ${icon('arrow')}</button><button class="button outline" data-action="tour-start" data-mode="quick">Quick tour · about 3 minutes</button><a class="text-link" href="QUICK_WALKTHROUGH.md" download>${icon('download')} Download the guide</a></div><p class="guide-estimate">Times are a guide, not a countdown. Use Next when you are ready; stop or jump to any step.</p></div>${App.guide.finished ? '<div class="guide-finished" role="status">✓ Tour finished. Your demo activity is still saved in this browser. You can revisit any step below.</div>' : ''}<div class="guide-prep"><div><strong>Before you start</strong><p>Use the sample checkout details. No money is charged and nothing is shipped. Starting a tour opens a tagged demo visit; you choose the product and place the order yourself.</p></div><div><strong>Keep the data clear</strong><p>Demo store shows this browser’s activity. Dataset 1 and Dataset 2 are fixed synthetic scenarios.</p></div></div><div class="guide-section-label"><span>01 / CUSTOMER VIEW</span><strong>1 minute 35 seconds</strong></div><div class="guide-steps">${steps.map((s, i) => `${i === 3 ? '</div><div class="guide-section-label"><span>02 / OWNER VIEW</span><strong>2 minutes 55 seconds</strong></div><div class="guide-steps">' : ''}<article class="guide-step"><div class="guide-step-number">${String(i + 1).padStart(2, '0')}</div><div class="guide-step-content"><div class="guide-step-top"><h2>${esc(s.title)}</h2><span>${clock(startAt(i))}–${clock(startAt(i) + s.seconds)} · ${s.seconds} sec</span></div><p><b>Try:</b> ${esc(s.do)}</p><p><b>Look for:</b> ${esc(s.see)}</p><blockquote>${esc(s.say)}</blockquote><div class="guide-step-links"><button class="text-link" data-action="tour-jump" data-step="${i}">Start at this step ${icon('arrow')}</button>${s.links.map(([href, title]) => `<a href="#${href}" class="text-link">${esc(title)}</a>`).join('')}</div><details><summary>Features covered</summary><p>${esc(s.features)}</p></details></div></article>`).join('')}</div><section class="guide-presenter"><h2>Giving a short presentation?</h2><p>Use the 3-minute quick tour: find a product, check the cart, place the order, show KPI Trends, compare the scenarios, and finish with evidence collection. The full guide above includes order management and the detailed analysis screen.</p><p><strong>One sentence to finish:</strong> “Customers can shop and share where they heard about the store. The owner can follow the order, see changes in six KPIs and decide what needs attention.”</p><p class="small muted">You do not need to activate every export or reset during the presentation. The feature list shows where those controls are. Keep a completed demo order available while showing the owner screens.</p></section></div>`;
+    return `<div class="guide-page"><div class="guide-heading"><span class="eyebrow">CUSTOMER → OWNER → BETTER DECISIONS</span><h1>The demo in 5 minutes.</h1><p>Follow one customer order into the owner’s workspace. See every main feature without needing to read the code.</p><div class="guide-actions"><button class="button primary" data-action="tour-start">Start the full walkthrough ${icon('arrow')}</button><button class="button outline" data-action="tour-start" data-mode="quick">Quick tour · about 3 minutes</button><a class="text-link" href="QUICK_WALKTHROUGH.md" download>${icon('download')} Download the guide</a></div><p class="guide-estimate">Times are a guide, not a countdown. Use Next when you are ready; stop or jump to any step.</p></div>${App.guide.finished ? '<div class="guide-finished" role="status">✓ Tour finished. Your demo activity is still saved in this browser. You can revisit any step below.</div>' : ''}<div class="guide-prep"><div><strong>Before you start</strong><p>Use the sample checkout details. No money is charged and nothing is shipped. Starting a tour opens a tagged demo visit; you choose the product and place the order yourself.</p></div><div><strong>Keep the data clear</strong><p>Demo store shows this browser’s activity. Dataset 1 and Dataset 2 are fixed synthetic scenarios.</p></div></div><div class="guide-section-label"><span>01 / CUSTOMER VIEW</span><strong>1 minute 35 seconds</strong></div><div class="guide-steps">${steps.map((s, i) => `${i === 3 ? '</div><div class="guide-section-label"><span>02 / OWNER VIEW</span><strong>3 minutes 25 seconds</strong></div><div class="guide-steps">' : ''}<article class="guide-step"><div class="guide-step-number">${String(i + 1).padStart(2, '0')}</div><div class="guide-step-content"><div class="guide-step-top"><h2>${esc(s.title)}</h2><span>${clock(startAt(i))}–${clock(startAt(i) + s.seconds)} · ${s.seconds} sec</span></div><p><b>Try:</b> ${esc(s.do)}</p><p><b>Look for:</b> ${esc(s.see)}</p><blockquote>${esc(s.say)}</blockquote><div class="guide-step-links"><button class="text-link" data-action="tour-jump" data-step="${i}">Start at this step ${icon('arrow')}</button>${s.links.map(([href, title]) => `<a href="#${href}" class="text-link">${esc(title)}</a>`).join('')}</div><details><summary>Features covered</summary><p>${esc(s.features)}</p></details></div></article>`).join('')}</div></div>`;
   }
 
   function dock() {
