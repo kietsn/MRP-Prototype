@@ -317,3 +317,30 @@ test('Clear demo orders resets manual and generated analytics without resetting 
   assert.equal(s.orders.length,4);
   assert.equal(C.checkout(cleared,fields,NOW).state.orders.length,1);
 });
+
+test('Farmers Market QR journeys provide source evidence without entering the social tracking denominator', () => {
+  const query = '?utm_source=farmers_market&utm_medium=qr&utm_campaign=market_booth';
+  const s = C.updateCart(C.beginJourney(C.blankState(),query,NOW,true),'mango',1);
+  const out = C.checkout(s,fields,NOW);
+  const row = out.state.journeys[0], k = E.kpis([row],true);
+  assert.equal(row.Campaign_Platform,'farmers_market_qr');
+  assert.equal(E.sourceChannel(row),'Farmers Market');
+  assert.equal(E.marketQrTags(row),true);
+  assert.equal(k.evidence,1);
+  assert.equal(k.responses,0);
+  assert.equal(k.digital,0);
+  assert.equal(k.tracking,null);
+  assert.equal(E.channels([row],'available').find(c=>c.name==='Farmers Market').revenue,14);
+  assert.equal(E.marketQrTags({...row,UTM_Campaign:''}),false);
+  assert.equal(E.marketQrTags({...row,UTM_Medium:'paid_social'}),false);
+  assert.deepEqual(E.validate([row]).errors,[]);
+});
+test('Market QR library generates a valid-sized SVG matrix locally', () => {
+  const QR = require(path.join(root,'qrcode.js'));
+  const qr = QR(0,'M');
+  qr.addData('https://mrp-prototype-bepy.onrender.com/?utm_source=farmers_market&utm_medium=qr&utm_campaign=market_booth#shop');
+  qr.make();
+  assert.ok(qr.getModuleCount()>=21);
+  assert.equal(qr.isDark(0,0),true);
+  assert.match(qr.createSvgTag(5,20),/<svg/);
+});

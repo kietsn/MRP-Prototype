@@ -2614,3 +2614,11 @@ overflow:hidden}
 @media(max-width:650px) {
   .owner-shell .insight-section {padding: 14px;}
 }
+
+/* Printable market QR code and its campaign link. */
+.owner-shell .market-qr-card {display:flex;align-items:center;gap:24px;flex-wrap:wrap;border:1.5px solid var(--owner-card-border,#a6b2a3);border-radius:8px;padding:20px;margin-top:18px}
+.market-qr-image {background:#fff;max-width:100%;display:flex;justify-content:center}
+.market-qr-image svg {display:block;width:min(250px,100%);height:auto;max-width:100%;image-rendering:pixelated}
+.market-qr-info {flex:1;min-width:0}
+.market-qr-info .button-row {display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+@media(max-width:650px){.market-qr-info{flex-basis:100%}.market-qr-image{width:100%}}

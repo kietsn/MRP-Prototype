@@ -23,7 +23,8 @@
   const response = r => CHANNELS.some(c => norm(c) === norm(r.Survey_Discovery_Channel));
   // OR avoids counting an order twice when it has both kinds of evidence.
   const referralTags = r => norm(r.Campaign_Platform) === 'friend_referral' && norm(r.UTM_Source) === 'friend_referral' && norm(r.UTM_Medium) === 'referral' && norm(r.UTM_Campaign) !== '';
-  const evidence = r => tags(r) || referralTags(r) || response(r);
+  const marketQrTags = r => norm(r.Campaign_Platform) === 'farmers_market_qr' && norm(r.UTM_Source) === 'farmers_market' && norm(r.UTM_Medium) === 'qr' && norm(r.UTM_Campaign) !== '';
+  const evidence = r => tags(r) || referralTags(r) || marketQrTags(r) || response(r);
   const cents = x => Math.round(Number(x || 0) * 100);
   const pct = (n, d) => d ? 100 * n / d : null;
 
@@ -62,7 +63,7 @@
     return null;
   }
   // Display priority: complete digital tag, then survey answer, then Unknown.
-  const sourceChannel = r => tags(r) ? (norm(r.UTM_Medium) === 'influencer' ? 'Influencer' : 'Paid Social') : referralTags(r) ? 'Word of Mouth' : response(r) ? CHANNELS.find(c => norm(c) === norm(r.Survey_Discovery_Channel)) : 'Unknown';
+  const sourceChannel = r => tags(r) ? (norm(r.UTM_Medium) === 'influencer' ? 'Influencer' : 'Paid Social') : referralTags(r) ? 'Word of Mouth' : marketQrTags(r) ? 'Farmers Market' : response(r) ? CHANNELS.find(c => norm(c) === norm(r.Survey_Discovery_Channel)) : 'Unknown';
 
   function filter(rows, {
     channel = 'All channels',
@@ -153,6 +154,7 @@
     digital,
     tags,
     referralTags,
+    marketQrTags,
     response,
     evidence,
     kpis,

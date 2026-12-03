@@ -207,7 +207,7 @@
       source,
       medium,
       name,
-      platform: ['instagram', 'facebook', 'tiktok', 'friend_referral'].includes(source) ? source : 'Direct / untagged'
+      platform: source === 'farmers_market' && medium === 'qr' ? 'farmers_market_qr' : ['instagram', 'facebook', 'tiktok', 'friend_referral'].includes(source) ? source : 'Direct / untagged'
     };
   }
 

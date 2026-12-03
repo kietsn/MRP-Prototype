@@ -359,6 +359,17 @@ document.addEventListener('click', async e => {
       render();
       window.scrollTo(0, 0);
     }
+    if (action === 'download-market-qr') {
+      const svg = document.querySelector('#market-qr-result svg');
+      if (svg) downloadFile('Farmers_Market_QR.svg',new XMLSerializer().serializeToString(svg),'image/svg+xml;charset=utf-8');
+    }
+    if (action === 'copy-market-qr') {
+      const field = document.getElementById('market-qr-url');
+      if (field) {
+        try { await navigator.clipboard.writeText(field.value); toast('Market link copied.'); }
+        catch (err) { field.focus(); field.select(); toast('Select and copy the highlighted link.'); }
+      }
+    }
     if (action === 'copy-campaign') {
       const field = document.getElementById('campaign-url');
       try {
@@ -450,6 +461,20 @@ document.addEventListener('submit', e => {
       saveState();
       render();
       toast(App.state.customCodes[0].code + ' is ready to use in the cart.');
+    }
+    if (form.id === 'market-qr-form') {
+      const campaign = String(fields.campaign||'').trim();
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(campaign)) throw Error('Enter a campaign name using letters, numbers, underscores or hyphens.');
+      const url = new URL(location.href);
+      url.search = '';
+      url.searchParams.set('utm_source','farmers_market');
+      url.searchParams.set('utm_medium','qr');
+      url.searchParams.set('utm_campaign',campaign);
+      url.hash = 'shop';
+      const qr = qrcode(0,'M');
+      qr.addData(url.href);
+      qr.make();
+      document.getElementById('market-qr-result').innerHTML = `<div class="market-qr-card"><div class="market-qr-image">${qr.createSvgTag(5,20)}</div><div class="market-qr-info"><label>Customer link<input id="market-qr-url" readonly value="${UI.esc(url.href)}"></label><div class="button-row"><button class="button outline" type="button" data-action="copy-market-qr">Copy link</button><button class="button outline" type="button" data-action="download-market-qr">Download QR</button><a class="button primary" href="${UI.esc(url.href)}" data-action="start-campaign">Open customer store ${UI.icon('arrow')}</a></div></div></div>`;
     }
     if (form.id === 'campaign-form') {
       const url = new URL(location.href);
