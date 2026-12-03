@@ -330,7 +330,7 @@ test('Farmers Market QR journeys provide source evidence without entering the so
   assert.equal(k.responses,0);
   assert.equal(k.digital,0);
   assert.equal(k.tracking,null);
-  assert.equal(E.channels([row],'available').find(c=>c.name==='Farmers Market').revenue,14);
+  assert.equal(E.channels([row],'available').find(c=>c.name==='Farmers Market').revenue,12.6);
   assert.equal(E.marketQrTags({...row,UTM_Campaign:''}),false);
   assert.equal(E.marketQrTags({...row,UTM_Medium:'paid_social'}),false);
   assert.deepEqual(E.validate([row]).errors,[]);
@@ -343,4 +343,42 @@ test('Market QR library generates a valid-sized SVG matrix locally', () => {
   assert.ok(qr.getModuleCount()>=21);
   assert.equal(qr.isDark(0,0),true);
   assert.match(qr.createSvgTag(5,20),/<svg/);
+});
+
+test('Valid campaign links apply their matching codes and record the actual discount', () => {
+  for (const [source,medium,code] of [['instagram','paid_social','SOCIAL10'],['facebook','paid_social','SOCIAL10'],['tiktok','paid_social','SOCIAL10'],['instagram','influencer','CREATOR10'],['facebook','influencer','CREATOR10'],['tiktok','influencer','CREATOR10'],['friend_referral','referral','FRIEND10'],['farmers_market','qr','MARKET10']]) {
+    const query = '?utm_source='+source+'&utm_medium='+medium+'&utm_campaign=test_offer';
+    const s = C.updateCart(C.beginJourney(C.blankState(),query,NOW),'mango',1);
+    assert.equal(s.promoCode,code);
+    assert.equal(s.promoOrigin,'campaign');
+    assert.equal(C.totals(s).discount,140);
+    const {state,order} = C.checkout(s,fields,NOW);
+    assert.equal(order.promoCode,code);
+    assert.equal(order.net,1260);
+    assert.equal(state.journeys[0].Discount_Code_Used,'Yes');
+    assert.equal(E.kpis(state.journeys,true).promoRate,100);
+    assert.equal(C.promoReport(state).find(p=>p.code===code).uses,1);
+    assert.equal(state.promoCode,'');
+    assert.equal(state.promoOrigin,'');
+  }
+});
+test('Campaign discounts are not reapplied on rerender, do not stack, and do not leak to unrelated journeys', () => {
+  let s = C.beginJourney(C.blankState(),tagged,NOW);
+  s = C.applyCode(s,'');
+  assert.equal(C.beginJourney(s,tagged,NOW).promoCode,'');
+  s = C.applyCode(s,'FRIEND10');
+  assert.equal(C.beginJourney(s,tagged,NOW).promoCode,'FRIEND10');
+  s = C.beginJourney(s,'?utm_source=facebook&utm_medium=influencer&utm_campaign=new_offer',NOW);
+  assert.equal(s.promoCode,'CREATOR10');
+  assert.equal(C.beginJourney(s,'',NOW,true).promoCode,'');
+  for (const query of ['', '?utm_source=instagram&utm_medium=paid_social', '?utm_source=unknown&utm_medium=paid_social&utm_campaign=test', '?utm_source=friend_referral&utm_medium=influencer&utm_campaign=test']) {
+    assert.equal(C.beginJourney(C.blankState(),query,NOW).promoCode,'');
+  }
+  assert.equal(C.clearDemoOrders(s).promoCode,'');
+});
+test('Generated sample redemption proportions stay unchanged by campaign offers', () => {
+  const s = C.generateOrders(C.blankState(),41,NOW,()=>0.4);
+  const k = E.kpis(s.journeys,true);
+  assert.ok(k.allPromo>=5 && k.allPromo<=6);
+  assert.equal(k.promo,2);
 });

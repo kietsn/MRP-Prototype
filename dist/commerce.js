@@ -116,6 +116,7 @@
     journeys: [],
     currentJourneyId: null,
     promoCode: '',
+    promoOrigin: '',
     customCodes: [],
     cartContacts: [],
     newsletter: [],
@@ -177,7 +178,8 @@
     if (value && !promoCodes(state).some(p => p.code === value)) throw Error('Code not found. Check the spelling and try again.');
     return {
       ...state,
-      promoCode: value
+      promoCode: value,
+      promoOrigin: value ? 'manual' : ''
     };
   }
 
@@ -211,11 +213,27 @@
     };
   }
 
-  function beginJourney(state, search = '', now = new Date().toISOString(), force = false) {
+  function campaignPromo(search) {
+    const c = campaign(search);
+    if (!c.name) return '';
+    if (['instagram','facebook','tiktok'].includes(c.source)) {
+      if (c.medium === 'paid_social') return 'SOCIAL10';
+      if (c.medium === 'influencer') return 'CREATOR10';
+    }
+    if (c.source === 'farmers_market' && c.medium === 'qr') return 'MARKET10';
+    if (c.source === 'friend_referral' && c.medium === 'referral') return 'FRIEND10';
+    return '';
+  }
+
+  function beginJourney(state, search = '', now = new Date().toISOString(), force = false, autoPromo = true) {
     const next = clone(state),
       c = campaign(search),
       old = next.journeys.find(j => j.Journey_ID === next.currentJourneyId && j.Converted === 0);
     if (old && !force && (old.UTM_Source || '') === c.source && (old.UTM_Medium || '') === c.medium && (old.UTM_Campaign || '') === c.name) return next;
+    // Apply the campaign offer once per new journey, never on an ordinary rerender.
+    const offer = autoPromo ? campaignPromo(search) : '';
+    if (offer) { next.promoCode = offer; next.promoOrigin = 'campaign'; }
+    else if (next.promoOrigin === 'campaign') { next.promoCode = ''; next.promoOrigin = ''; }
     const id = uid('DEMO-JRN');
     next.journeys.push({
       Journey_ID: id,
@@ -304,6 +322,7 @@
     next.orders.unshift(order);
     next.cart = [];
     next.promoCode = '';
+    next.promoOrigin = '';
     next.currentJourneyId = null;
     return {
       state: next,
@@ -384,7 +403,8 @@
     const orders = [], journeys = [];
     for (const [i, c] of shuffle(configs).entries()) {
       const at = days(), name = pick(names) + ' Demo ' + (i+1), email = 'buyer-'+batch.toLowerCase()+'-'+(i+1)+'@example.com';
-      let mini = beginJourney(blankState(), c.query, at, true);
+      // The sample generator retains its existing Dataset 2 redemption proportions.
+      let mini = beginJourney(blankState(), c.query, at, true, false);
       mini.sequence = next.sequence++;
       mini.cart = pick(baskets).map(([id,qty]) => ({id,qty}));
       if (c.promo) mini = applyCode(mini,c.code);
@@ -396,7 +416,7 @@
     }
     for (let i = 0; i < total - n; i++) {
       const at = days(), c = i < digitalTotal - digitalOrders ? social() : offline();
-      const r = beginJourney(blankState(),c.query,at,true).journeys[0];
+      const r = beginJourney(blankState(),c.query,at,true,false).journeys[0];
       r.Customer_Type = 'Generated demo visitor';
       journeys.push(r);
     }
@@ -456,6 +476,7 @@
     next.orders = [];
     next.journeys = [];
     next.currentJourneyId = null;
+    if (next.promoOrigin === 'campaign') { next.promoCode = ''; next.promoOrigin = ''; }
     next.cartContacts = (next.cartContacts || []).filter(c => !c.generated).map(c => ({...c, journeyId:null}));
     next.newsletter = (next.newsletter || []).filter(c => !c.generated);
     return next;
@@ -476,6 +497,7 @@
     applyCode,
     totals,
     campaign,
+    campaignPromo,
     beginJourney,
     checkout,
     updateStatus,

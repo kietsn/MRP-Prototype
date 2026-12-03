@@ -474,7 +474,7 @@ document.addEventListener('submit', e => {
       const qr = qrcode(0,'M');
       qr.addData(url.href);
       qr.make();
-      document.getElementById('market-qr-result').innerHTML = `<div class="market-qr-card"><div class="market-qr-image">${qr.createSvgTag(5,20)}</div><div class="market-qr-info"><label>Customer link<input id="market-qr-url" readonly value="${UI.esc(url.href)}"></label><div class="button-row"><button class="button outline" type="button" data-action="copy-market-qr">Copy link</button><button class="button outline" type="button" data-action="download-market-qr">Download QR</button><a class="button primary" href="${UI.esc(url.href)}" data-action="start-campaign">Open customer store ${UI.icon('arrow')}</a></div></div></div>`;
+      document.getElementById('market-qr-result').innerHTML = `<div class="market-qr-card"><div class="market-qr-image">${qr.createSvgTag(5,20)}</div><div class="market-qr-info"><p><strong>MARKET10 · 10% off automatically</strong></p><label>Customer link<input id="market-qr-url" readonly value="${UI.esc(url.href)}"></label><div class="button-row"><button class="button outline" type="button" data-action="copy-market-qr">Copy link</button><button class="button outline" type="button" data-action="download-market-qr">Download QR</button><a class="button primary" href="${UI.esc(url.href)}" data-action="start-campaign">Open customer store ${UI.icon('arrow')}</a></div></div></div>`;
     }
     if (form.id === 'campaign-form') {
       const url = new URL(location.href);
@@ -483,7 +483,7 @@ document.addEventListener('submit', e => {
       url.searchParams.set('utm_medium', fields.source === 'friend_referral' ? 'referral' : fields.medium === 'influencer' ? 'influencer' : 'paid_social');
       url.searchParams.set('utm_campaign', fields.campaign.trim());
       url.hash = 'shop';
-      document.getElementById('campaign-result').innerHTML = `<label>Your customer link<input id="campaign-url" readonly value="${UI.esc(url.href)}"></label><div class="button-row"><button class="button outline" data-action="copy-campaign">Copy link</button><a class="button primary" href="${UI.esc(url.href)}" data-action="start-campaign">Open tagged customer journey ${UI.icon('arrow')}</a></div>`;
+      document.getElementById('campaign-result').innerHTML = `<p><strong>${UI.esc(Commerce.campaignPromo(url.search))} · 10% off automatically</strong></p><label>Your customer link<input id="campaign-url" readonly value="${UI.esc(url.href)}"></label><div class="button-row"><button class="button outline" data-action="copy-campaign">Copy link</button><a class="button primary" href="${UI.esc(url.href)}" data-action="start-campaign">Open tagged customer journey ${UI.icon('arrow')}</a></div>`;
     }
   } catch (err) {
     const el = document.getElementById(form.id === 'checkout-form' ? 'checkout-error' : form.id === 'create-code-form' ? 'create-code-error' : form.id === 'promo-form' ? 'promo-error' : 'none');
